@@ -9,10 +9,12 @@
 \mathrm{rate}=#2\right)}
 \newcommand{\BinomialDist}[2]{\mathrm{Binomial}\left(#1, #2\right)}
 \newcommand{\MultinomialDist}[2]{\mathrm{Multinomial}\left(#1; #2\right)}
+\newcommand{\serPMF}{p^{(\mathrm{ser})}}
 \newcommand{\incPMF}{p^{(\mathrm{inc})}}
 \newcommand{\tostPMF}{p^{(\mathrm{tost})}}
 \newcommand{\offPMF}{p^{(\mathrm{off})}}
 \newcommand{\offPGF}{G^{(\mathrm{off})}}
+\newcommand{\serCDF}{F^{(\mathrm{ser})}}
 \newcommand{\incCDF}{F^{(\mathrm{inc})}}
 \newcommand{\tostCDF}{F^{(\mathrm{tost})}}
 \newcommand{\Rfut}{R^{(\mathrm{fut})}}
@@ -39,14 +41,14 @@ and there are no future importations. Distributional statements below
 specify sequential conditional models, with conditioning on the relevant
 history suppressed.
 
-The normalized delay PMFs are \(w_s\) (serial interval, used only by
+The normalized delay PMFs are \(\serPMF_s\) (serial interval, used only by
 serial interval-based models), \(\incPMF_s\) (incubation period), and
 \(\tostPMF_s\) (time from symptom onset to transmission), with supports
-\(1,\ldots,m\),
+\(1,\ldots,m_{\mathrm{ser}}\),
 \(1,\ldots,m_{\mathrm{inc}}\), and \(0,\ldots,m_{\mathrm{tost}}\),
 respectively. For integer \(a\geq0\), their CDFs are
 \begin{equation}
-  F_a^{(w)}=\sum_{s=1}^{a}w_s,\qquad
+  F_a^{(\mathrm{ser})}=\sum_{s=1}^{a}\serPMF_s,\qquad
   F_a^{(\mathrm{inc})}=\sum_{s=1}^{a}\incPMF_s,\qquad
   F_a^{(\mathrm{tost})}=\sum_{s=0}^{a}\tostPMF_s,
 \end{equation}
@@ -439,15 +441,15 @@ many days with small counts.
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=1}^{m} C_{t-s} w_s,\\
+  \lambda_{t} &= \sum_{s=1}^{m_{\mathrm{ser}}} \serPMF_s C_{t-s},\\
   C_t &\sim \PoissonDist{R_{t}\lambda_{t}}.
 \end{align}
 
 \subsubsection{Risks}
 
 \begin{align}
-  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},\\
-  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m} (1-F_{a-1}^{(w)})C_{t+1-a},
+  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})C_{t+1-a},\\
+  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
 \end{align}
 and future cases have \(\PoissonDist{\Rfut}\) offspring. Hence
 \begin{equation}
@@ -459,29 +461,29 @@ and future cases have \(\PoissonDist{\Rfut}\) offspring. Hence
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=1}^{m} C_{t-s} w_s,\\
+  \lambda_{t} &= \sum_{s=1}^{m_{\mathrm{ser}}} \serPMF_s C_{t-s},\\
   C_t &\sim \NBDist{R_{t}\lambda_{t}}{k}.
 \end{align}
 
 \subsubsection{Risks}
 
-Existing cases' infectiousness ends by day \(t+m\), so no future case
-occurs if and only if \(C_\tau=0\) for \(\tau=t+1,\ldots,t+m\). Given no
-cases on days \(t+1,\ldots,\tau-1\), only existing cases contribute to
-\(\lambda_\tau\), so
+Existing cases' infectiousness ends by day \(t+m_{\mathrm{ser}}\), so no
+future case occurs if and only if \(C_\tau=0\) for
+\(\tau=t+1,\ldots,t+m_{\mathrm{ser}}\). Given no cases on days
+\(t+1,\ldots,\tau-1\), only existing cases contribute to \(\lambda_\tau\), so
 \begin{align}
   \nonumber\RAC(t)=\RAT(t)
-  &=1-\prod_{\tau=t+1}^{t+m}\NBPMF{0}{\Rfut\sum_{s=\tau-t}^{m}
-  C_{\tau-s} w_s}{k}\\
-  &=1-\prod_{\tau=t+1}^{t+m}{\left(\frac{k}{k+\Rfut\sum_{s=\tau-t}^{m}
-  C_{\tau-s} w_s}\right)}^{k}.
+  &=1-\prod_{\tau=t+1}^{t+m_{\mathrm{ser}}}\NBPMF{0}{\Rfut
+  \sum_{s=\tau-t}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}{k}\\
+  &=1-\prod_{\tau=t+1}^{t+m_{\mathrm{ser}}}{\left(\frac{k}{k+\Rfut
+  \sum_{s=\tau-t}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}\right)}^{k}.
 \end{align}
 
 \subsection{SSE model}
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=1}^{m} C_{t-s} w_s,\\
+  \lambda_{t} &= \sum_{s=1}^{m_{\mathrm{ser}}} \serPMF_s C_{t-s},\\
   C_t &\sim \NBDist{R_{t}\lambda_{t}}{k\lambda_{t}}.
 \end{align}
 
@@ -502,7 +504,7 @@ cases have \(\NBDist{\Rfut}{k}\) offspring. Hence
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=1}^{m} Y_{t-s} w_s,\\
+  \lambda_{t} &= \sum_{s=1}^{m_{\mathrm{ser}}} \serPMF_s Y_{t-s},\\
   C_t &\sim \PoissonDist{R_{t}\lambda_{t}},\\
   Y_t &\sim \GammaDist{kC_t}{k}.
 \end{align}
@@ -511,8 +513,8 @@ cases have \(\NBDist{\Rfut}{k}\) offspring. Hence
 
 Additionally conditioning on \(Y_\tau\) for \(\tau\leq t\),
 \begin{align}
-  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},\\
-  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m} (1-F_{a-1}^{(w)})Y_{t+1-a}.
+  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})Y_{t+1-a},\\
+  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}}.
 \end{align}
 \(Y_t\) is the sum of \(C_t\) independent \(\GammaDist{k}{k}\) individual
 infectiousness values, and integrating these out, future cases have
@@ -541,18 +543,19 @@ In each, \(I_t\sim\PoissonDist{\mu_t}\) given the history.
 Under the conditioning stated for each model, Poisson splitting leaves
 independent, unrevealed infection components with onset after \(t\);
 nonnegative TOST prevents these individuals from affecting the history
-before onset. Hence, independently of \(N_t^{(\mathrm{rem})}\),
+before onset. Hence \(N_t^{(\mathrm{inc})}\) is independent of
+\(N_t^{(\mathrm{rem})}\), with
 \begin{align}
-  N^{(\mathrm{inc})}_{t} &\sim \PoissonDist{\bar N_t^{(\mathrm{inc})}},\\
   \bar N_t^{(\mathrm{inc})} &= \sum_{a=1}^{m_{\mathrm{inc}}}
-  (1-\incCDF_{a-1})\mu_{t+1-a}.
+  (1-\incCDF_{a-1})\mu_{t+1-a},\\
+  N^{(\mathrm{inc})}_{t} &\sim \PoissonDist{\bar N_t^{(\mathrm{inc})}}.
 \end{align}
 
 \subsection{Poisson-SO model}
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} C_{t-s} \tostPMF_{s},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
   I_t &\sim \PoissonDist{R_{t}\lambda_{t}}.
 \end{align}
 
@@ -560,18 +563,18 @@ before onset. Hence, independently of \(N_t^{(\mathrm{rem})}\),
 
 \begin{align}
   C_t &\sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
-  \mu_{t-s} \incPMF_{s}},\\
+  \incPMF_{s} \mu_{t-s}},\\
   \mu_t &= R_{t}\sum_{s=0}^{m_{\mathrm{tost}}}
-  C_{t-s} \tostPMF_{s}.
+  \tostPMF_{s} C_{t-s}.
 \end{align}
 
 \subsubsection{Risks}
 
 \begin{align}
-  N^{(\mathrm{rem})}_{t} &\sim
-  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},\\
   \Lambda^{(\mathrm{rem})}_{t}&=\sum_{a=1}^{m_{\mathrm{tost}}}
-  (1-\tostCDF_{a-1})C_{t+1-a},
+  (1-\tostCDF_{a-1})C_{t+1-a},\\
+  N^{(\mathrm{rem})}_{t} &\sim
+  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
 \end{align}
 and future cases have \(\PoissonDist{\Rfut}\) offspring, so
 \(\offPMF_0=e^{-\Rfut}\). Hence
@@ -586,7 +589,7 @@ and future cases have \(\PoissonDist{\Rfut}\) offspring, so
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} C_{t-s} \tostPMF_{s},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
   I_t &\sim \NBDist{R_{t}\lambda_{t}}{k\lambda_{t}}.
 \end{align}
 
@@ -594,7 +597,7 @@ and future cases have \(\PoissonDist{\Rfut}\) offspring, so
 
 First rewrite in terms of a Poisson-Gamma mixture:
 \begin{align}
-  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} C_{t-s} \tostPMF_{s},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
   Z_t &\sim \GammaDist{k\lambda_{t}}{k},\\
   I_t &\sim \PoissonDist{R_{t}Z_t}.
 \end{align}
@@ -602,10 +605,10 @@ First rewrite in terms of a Poisson-Gamma mixture:
 Equivalent to:
 \begin{align}
   C_t &\sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
-  \mu_{t-s} \incPMF_{s}},\\
-  \mu_t &= R_{t}Z_t,\\
-  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} C_{t-s} \tostPMF_{s},\\
-  Z_t &\sim \GammaDist{k\lambda_{t}}{k}.
+  \incPMF_{s} \mu_{t-s}},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
+  Z_t &\sim \GammaDist{k\lambda_{t}}{k},\\
+  \mu_t &= R_{t}Z_t.
 \end{align}
 
 \subsubsection{Risks}
@@ -629,29 +632,29 @@ future cases have \(\NBDist{\Rfut}{k}\) offspring, so
 \subsubsection{Model definition}
 
 \begin{align}
-  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} Y_{t-s} \tostPMF_s,\\
-  I_t &\sim \PoissonDist{R_{t}\lambda_{t}},\\
-  Y_t &\sim \GammaDist{kC_t}{k}.
+  Y_t &\sim \GammaDist{kC_t}{k},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_s Y_{t-s},\\
+  I_t &\sim \PoissonDist{R_{t}\lambda_{t}}.
 \end{align}
 
 \subsubsection{Equivalent form}
 
 \begin{align}
   C_t &\sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
-  \mu_{t-s} \incPMF_{s}},\\
+  \incPMF_{s} \mu_{t-s}},\\
+  Y_t &\sim \GammaDist{kC_t}{k},\\
   \mu_t &= R_{t}\sum_{s=0}^{m_{\mathrm{tost}}}
-  Y_{t-s} \tostPMF_{s},\\
-  Y_t &\sim \GammaDist{kC_t}{k}.
+  \tostPMF_{s} Y_{t-s}.
 \end{align}
 
 \subsubsection{Risks}
 
 Additionally conditioning on \(Y_\tau\) for \(\tau\leq t\),
 \begin{align}
-  N^{(\mathrm{rem})}_{t} &\sim
-  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},\\
   \Lambda^{(\mathrm{rem})}_{t}&=\sum_{a=1}^{m_{\mathrm{tost}}}
-  (1-\tostCDF_{a-1})Y_{t+1-a},
+  (1-\tostCDF_{a-1})Y_{t+1-a},\\
+  N^{(\mathrm{rem})}_{t} &\sim
+  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
 \end{align}
 and, integrating out the Gamma infectiousness of each future case as in
 the SSI model, future cases have \(\NBDist{\Rfut}{k}\) offspring, so
