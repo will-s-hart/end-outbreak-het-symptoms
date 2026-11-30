@@ -20,9 +20,9 @@ PRIORS_ESTIMATED_DISPERSION = {
 # target acceptance stops NUTS diverging where the dispersion is estimated
 FIT_KWARGS = {
     "chains": 4,
-    "draws": 4000,
+    "draws": 8000,
     "tune": 1000,
-    "thin": 1,
+    "thin": 2,
     "target_accept": 0.999,
 }
 # For the under-reporting specs, which PyMC samples with NUTS for the continuous variables
@@ -210,12 +210,15 @@ COMPARISON_SPECS: dict[str, dict[str, Any]] = {
 
 
 def get_inputs_delay_distributions():
+    # Gamma fits to all countries' data in Table 2 of WHO Ebola Response Team (2014), N
+    # Engl J Med 371:1481-1495: the serial interval, and the incubation period for
+    # single-day exposures excluding zero delays.
     serial_interval_cont_params = {
         "mean": 15.3,
         "sd": 9.3,
         "max": 120,
     }
-    inc_period_cont_params = {"mean": 11.4, "sd": 8.1, "max": 120}
+    inc_period_cont_params = {"mean": 9.1, "sd": 7.3, "max": 120}
     tost_cont_params = {
         "mean": serial_interval_cont_params["mean"] - inc_period_cont_params["mean"],
         "sd": (
