@@ -210,15 +210,14 @@ COMPARISON_SPECS: dict[str, dict[str, Any]] = {
 
 
 def get_inputs_delay_distributions():
-    # Gamma fits to all countries' data in Table 2 of WHO Ebola Response Team (2014), N
-    # Engl J Med 371:1481-1495: the serial interval, and the incubation period for
-    # single-day exposures excluding zero delays.
+    # Gamma fits to the transmission chains in Conakry, Guinea, in Faye et al. (2015),
+    # Lancet Infect Dis 15:320-326
     serial_interval_cont_params = {
-        "mean": 15.3,
-        "sd": 9.3,
+        "mean": 14.2,
+        "sd": 7.1,
         "max": 120,
     }
-    inc_period_cont_params = {"mean": 9.1, "sd": 7.3, "max": 120}
+    inc_period_cont_params = {"mean": 9.9, "sd": 5.5, "max": 120}
     tost_cont_params = {
         "mean": serial_interval_cont_params["mean"] - inc_period_cont_params["mean"],
         "sd": (
