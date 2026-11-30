@@ -24,7 +24,7 @@
 \newcommand{\RAR}{\mathrm{RAR}}
 \newcommand{\NBPMF}[3]{p_{\mathrm{NB}}\left(#1; \mathrm{mean}=#2,
 \mathrm{dispersion}=#3\right)}
-\newcommand{\Prob}[1]{\mathrm{Prob}\left(#1\right)}
+\newcommand{\Prob}[1]{p\left(#1\right)}
 \newcommand{\E}[1]{\mathrm{E}\left[#1\right]}
 
 \begin{document}
@@ -56,15 +56,16 @@ with PMFs zero outside their supports and empty sums equal to zero.
 In particular, \(F_0^{(\mathrm{inc})}=0\) and
 \(F_0^{(\mathrm{tost})}=\tostPMF_0\).
 We use \(s\) for delays, \(a\) for one-based cohort age
-(\(a=1\) for the cohort on day \(t\)), and \(\tau\) for calendar time.
+(\(a=1\) for the cohort on day \(T\), the last day of data, on which
+risks are assessed), and \(\tau\) for calendar time.
 
 \(\lambda_t\) denotes daily infectiousness before multiplication by
-\(R_t\), and \(\Lambda_t^{(\mathrm{rem})}\) its accumulated remaining
-contribution after \(t\) from cases with onset by \(t\). In SO models,
+\(R_t\), and \(\Lambda^{(\mathrm{rem})}\) its accumulated remaining
+contribution after \(T\) from cases with onset by \(T\). In SO models,
 \(\mu_t\) is the conditional infection intensity and
-\(\bar N_t^{(\mathrm{inc})}\) the conditional mean number still incubating
-at the end of day \(t\). The bar denotes the expectation of
-\(N_t^{(\mathrm{inc})}\) (Section~\ref{sec:risks}) under the conditioning
+\(\bar N^{(\mathrm{inc})}\) the conditional mean number still incubating
+at the end of day \(T\). The bar denotes the expectation of
+\(N^{(\mathrm{inc})}\) (Section~\ref{sec:risks}) under the conditioning
 stated for the corresponding derivation.
 
 \(\NBDist{\mu}{\kappa}\) has variance \(\mu+\mu^2/\kappa\),
@@ -83,11 +84,11 @@ respectively.
 
 Each case is reported independently with known probability
 \(\rho\in(0,1]\), so that only the reported counts
-\(C_t^{(\mathrm{obs})}\) are observed, with
+\(D_t\) are observed, with
 \begin{equation}
-  C_t^{(\mathrm{obs})}\mid C_t \sim \BinomialDist{C_t}{\rho},
+  D_t\mid C_t \sim \BinomialDist{C_t}{\rho},
 \end{equation}
-and unreported counts \(C_t^{(\mathrm{unobs})}=C_t-C_t^{(\mathrm{obs})}\).
+and unreported counts \(U_t=C_t-D_t\).
 \(\rho=1\) gives complete reporting. The imported cases on the first day
 are conditioned on and taken to be all reported. Unreported cases transmit
 as reported cases do, so the models below describe the total counts
@@ -97,7 +98,7 @@ which each distributional statement conditions includes earlier unreported
 counts.
 
 For each day \(t\) after the first, \(C_t\) follows the model's
-distribution given the history, and \(C_t^{(\mathrm{obs})}\mid C_t\) is
+distribution given the history, and \(D_t\mid C_t\) is
 binomial as above. The unreported counts enter infectiousness on later days,
 so they cannot be integrated out in closed form. We therefore infer them
 alongside the model parameters and any infectiousness latents, sampling
@@ -116,36 +117,37 @@ computed, which likewise requires summing over the unreported counts.
 \section{Risks of further cases, transmission and reports}
 \label{sec:risks}
 
-\(\RAC(t)\), \(\RAT(t)\) and \(\RAR(t)\) are the probabilities of at least
+\(\RAC\), \(\RAT\) and \(\RAR\) are the probabilities of at least
 one additional case (symptom onset, reported or not), transmission and
-reported case, respectively, strictly after day \(t\). \(\RST(t)\) is the
+reported case, respectively, strictly after day \(T\). \(\RST\) is the
 probability of sustained transmission, i.e.\ that transmission never dies
-out. Since sustained transmission entails transmission after \(t\) and,
-almost surely, a reported case, \(\RST(t)\leq\RAT(t)\leq\RAC(t)\) and
-\(\RST(t)\leq\RAR(t)\leq\RAC(t)\), with \(\RAR(t)=\RAC(t)\) when
-\(\rho=1\). Risks condition on the total counts through \(t\) and fixed
+out. Since sustained transmission entails transmission after \(T\) and,
+almost surely, a reported case, \(\RST\leq\RAT\leq\RAC\) and
+\(\RST\leq\RAR\leq\RAC\), with \(\RAR=\RAC\) when
+\(\rho=1\). Risks condition on the total counts through \(T\) and fixed
 model parameters, and additionally on any infectiousness latents through
-\(t\) stated in the model sections. Risks given only the reported counts
+\(T\) stated in the model sections. Risks given only the reported counts
 are obtained by averaging over the joint posterior of these quantities
 (Section~\ref{sec:reporting}). We assume that \(R_\tau=\Rfut\) for every
-\(\tau>t\).
+\(\tau>T\) (in our analyses, \(\Rfut\) is the pre-ERT reproduction
+number, \(R^{(\mathrm{before})}\)).
 
-Call cases with onset by \(t\) existing and those with onset after \(t\)
-future. Let \(N_t^{(\mathrm{rem})}\) count direct infections after \(t\)
-by existing cases, and \(N_t^{(\mathrm{inc})}\) count individuals infected
-by \(t\) whose onsets are after \(t\) (whose infectors are existing cases,
+Call cases with onset by \(T\) existing and those with onset after \(T\)
+future. Let \(N^{(\mathrm{rem})}\) count direct infections after \(T\)
+by existing cases, and \(N^{(\mathrm{inc})}\) count individuals infected
+by \(T\) whose onsets are after \(T\) (whose infectors are existing cases,
 by nonnegative TOST). Serial interval-based models identify transmission
-with onset, so \(N_t^{(\mathrm{inc})}=0\) there. Then
-\(N_t=N_t^{(\mathrm{rem})}+N_t^{(\mathrm{inc})}\) counts future cases
+with onset, so \(N^{(\mathrm{inc})}=0\) there. Then
+\(N=N^{(\mathrm{rem})}+N^{(\mathrm{inc})}\) counts future cases
 directly infected by existing cases, and every future case is one of these
-or a descendant of one. In each SO model, \(N_t^{(\mathrm{rem})}\) and
-\(N_t^{(\mathrm{inc})}\) are independent. Their PGFs are
-\(G_t^{(\mathrm{rem})}(z)\) and \(G_t^{(\mathrm{inc})}(z)\).
+or a descendant of one. In each SO model, \(N^{(\mathrm{rem})}\) and
+\(N^{(\mathrm{inc})}\) are independent. Their PGFs are
+\(G^{(\mathrm{rem})}(z)\) and \(G^{(\mathrm{inc})}(z)\).
 
 A future case transmits only after its onset, so its infectiousness and
-reporting are not informed by data through \(t\). Under \(\Rfut\), the
+reporting are not informed by data through \(T\). Under \(\Rfut\), the
 total numbers of direct infections (offspring) of future cases are
-independent of each other and of \(N_t\), with common PMF \(\offPMF_j\)
+independent of each other and of \(N\), with common PMF \(\offPMF_j\)
 and PGF \(\offPGF(z)\). For the SSE and SSE-SO models, this holds because
 independent negative binomial variables with a common probability
 parameter, here \(k/(k+R)\), sum to a negative binomial variable whose mean
@@ -158,46 +160,46 @@ independently across cases.
 In the SSD model, daily counts do not split in this way (the dispersion
 \(k\) does not scale with \(\lambda_t\)), so it is not a branching process
 and the formulae below do not apply. We give only its
-\(\RAC(t)=\RAT(t)\), computed directly (Section~\ref{sec:ssd});
-\(\RST(t)\) and \(\RAR(t)\) could be estimated by simulation.
+\(\RAC=\RAT\), computed directly (Section~\ref{sec:ssd});
+\(\RST\) and \(\RAR\) could be estimated by simulation.
 
 \subsection{Risk of additional cases}
 
-No future case occurs if and only if \(N_t=0\), so
+No future case occurs if and only if \(N=0\), so
 \begin{align}
-  \RAC(t)&=1-\Prob{N_t^{(\mathrm{rem})}=0}
+  \RAC&=1-\Prob{N^{(\mathrm{rem})}=0}
   &&\text{(serial interval-based models)},\\
-  \RAC(t)&=1-\Prob{N_t^{(\mathrm{rem})}=0}\Prob{N_t^{(\mathrm{inc})}=0}
+  \RAC&=1-\Prob{N^{(\mathrm{rem})}=0}\Prob{N^{(\mathrm{inc})}=0}
   &&\text{(SO models)}.
 \end{align}
 
 \subsection{Risk of additional transmission}
 
-In serial interval-based models, \(\RAT(t)=\RAC(t)\). In SO models, each
-infection counted by \(N_t^{(\mathrm{rem})}\) is a transmission after
-\(t\), while each
-individual counted by \(N_t^{(\mathrm{inc})}\) transmits after \(t\) unless
-it has no offspring. Conditioning on \(N_t^{(\mathrm{inc})}\) therefore
+In serial interval-based models, \(\RAT=\RAC\). In SO models, each
+infection counted by \(N^{(\mathrm{rem})}\) is a transmission after
+\(T\), while each
+individual counted by \(N^{(\mathrm{inc})}\) transmits after \(T\) unless
+it has no offspring. Conditioning on \(N^{(\mathrm{inc})}\) therefore
 gives
 \begin{align}
-  \nonumber\RAT(t)
-  &=1-\Prob{N_t^{(\mathrm{rem})}=0}\sum_{j=0}^{\infty}\left(\offPMF_0\right)^{j}
-  \Prob{N_t^{(\mathrm{inc})}=j}\\
-  &=1-\Prob{N_t^{(\mathrm{rem})}=0}G_t^{(\mathrm{inc})}\left(\offPMF_0\right).
+  \nonumber\RAT
+  &=1-\Prob{N^{(\mathrm{rem})}=0}\sum_{j=0}^{\infty}\left(\offPMF_0\right)^{j}
+  \Prob{N^{(\mathrm{inc})}=j}\\
+  &=1-\Prob{N^{(\mathrm{rem})}=0}G^{(\mathrm{inc})}\left(\offPMF_0\right).
 \end{align}
 
 \subsection{Risk of sustained transmission}
 
-Grouped by generation, the lineage of each individual counted by \(N_t\)
+Grouped by generation, the lineage of each individual counted by \(N\)
 (the individual and its descendants) is an independent Galton--Watson
 process with offspring PGF \(\offPGF\). Each dies out with probability
 \(q\), the smallest root in \([0,1]\) of \(q=\offPGF(q)\), with \(q=1\) if
 and only if \(\Rfut\leq1\). Transmission dies out if and only if every
-lineage does, so \(\RST(t)=1-\E{q^{N_t}}\), i.e.
+lineage does, so \(\RST=1-\E{q^{N}}\), i.e.
 \begin{align}
-  \RST(t)&=1-G_t^{(\mathrm{rem})}(q)
+  \RST&=1-G^{(\mathrm{rem})}(q)
   &&\text{(serial interval-based models)},\\
-  \RST(t)&=1-G_t^{(\mathrm{rem})}(q)G_t^{(\mathrm{inc})}(q)
+  \RST&=1-G^{(\mathrm{rem})}(q)G^{(\mathrm{inc})}(q)
   &&\text{(SO models)}.
 \end{align}
 
@@ -211,11 +213,11 @@ since \((1-\rho)\offPGF(x)-x\) is convex in \(x\), nonnegative at \(x=0\)
 and equal to \(-\rho<0\) at \(x=1\). (Unlike \(q\), a limit of increasing
 probabilities, \(q_\rho\) is the limit of the decreasing probabilities of
 no reported case in the first \(n\) generations, so it would be the largest
-root if there were several, as at \(\rho=0\).) As for \(\RST(t)\),
+root if there were several, as at \(\rho=0\).) As for \(\RST\),
 \begin{align}
-  \RAR(t)&=1-G_t^{(\mathrm{rem})}(q_\rho)
+  \RAR&=1-G^{(\mathrm{rem})}(q_\rho)
   &&\text{(serial interval-based models)},\\
-  \RAR(t)&=1-G_t^{(\mathrm{rem})}(q_\rho)G_t^{(\mathrm{inc})}(q_\rho)
+  \RAR&=1-G^{(\mathrm{rem})}(q_\rho)G^{(\mathrm{inc})}(q_\rho)
   &&\text{(SO models)}.
 \end{align}
 
@@ -225,7 +227,7 @@ root if there were several, as at \(\rho=0\).) As for \(\RST(t)\),
 The evidence of a model is its prior predictive probability of the observed
 data: the likelihood averaged over prior uncertainty in the parameters and
 all latent quantities. Here the data are the reported counts
-\(C^{(\mathrm{obs})}=(C_t^{(\mathrm{obs})})_{t=1}^{T}\) through the last
+\(\mathbf{D}=(D_t)_{t=1}^{T}\) through the last
 observation day \(T\). We condition throughout on the imported day-0 cases
 and the known reporting probability \(\rho\), and suppress the model index.
 Posterior model probabilities are proportional to prior model probabilities
@@ -233,57 +235,57 @@ times evidence.
 
 \subsection{Evidence as a normalising constant}
 
-Let \(\theta\) denote the logs of the estimated parameters, with normal
-prior density \(\pi(\theta)\); fixed parameters are excluded. We also
+Let \(\boldsymbol{\theta}\) denote the logs of the estimated parameters, with normal
+prior density \(\pi(\boldsymbol{\theta})\); fixed parameters are excluded. We also
 represent each Gamma infectiousness latent using a standard normal variable
 \(z_t\). For positive shape \(\alpha_t\) and rate \(k\), the latent is
 \(F_{\alpha_t,k}^{-1}(\Phi(z_t))\), where \(F_{\alpha,k}\) is the Gamma CDF
 and \(\Phi\) the standard normal CDF. A zero shape gives a zero latent.
 Thus the infectiousness latents are deterministic functions of
-\(\theta\), \(z=(z_t)\) and the counts, with independent standard normal
+\(\boldsymbol{\theta}\), \(\mathbf{z}=(z_t)\) and the counts, with independent standard normal
 priors on the \(z_t\) retained in the model
 (Section~\ref{sec:reporting}).
 
-Write \(U=(U_t)_{t=1}^{T}\) for the unreported counts, so that
-\(C_t=C_t^{(\mathrm{obs})}+U_t\), and let \(p_t(C_t)\) be the model's
+Write \(\mathbf{U}=(U_t)_{t=1}^{T}\) for the unreported counts, so that
+\(C_t=D_t+U_t\), and let \(p_t(C_t)\) be the model's
 conditional PMF for the total count on day \(t\), given the parameters and
 the relevant history and infectiousness latents. The joint density of the
 unknowns and the observed data is
 \begin{equation}
-  \tilde p(\theta,z,U)=\pi(\theta)\prod_t\phi(z_t)
-  \prod_{t=1}^{T}p_t(C_t)\Prob{C_t^{(\mathrm{obs})}\mid C_t},
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})=\pi(\boldsymbol{\theta})\prod_t\phi(z_t)
+  \prod_{t=1}^{T}p_t(C_t)\Prob{D_t\mid C_t},
 \end{equation}
 where \(\phi\) is the standard normal density, the first product runs over
 the retained latent days, and the reporting probabilities are binomial.
 Integrating out the continuous unknowns and summing over all vectors of
 nonnegative integer counts gives the evidence:
 \begin{equation}
-  p\left(C^{(\mathrm{obs})}\right)
-  =\sum_U\int\tilde p(\theta,z,U)\,d\theta\,dz.
+  p\left(\mathbf{D}\right)
+  =\sum_{\mathbf{U}}\int\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})\,d\boldsymbol{\theta}\,d\mathbf{z}.
 \end{equation}
 Dividing \(\tilde p\) by this quantity gives the joint posterior of
-\((\theta,z,U)\). The evidence is therefore the posterior's normalising
+\((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\). The evidence is therefore the posterior's normalising
 constant. MCMC provides posterior samples without evaluating this constant;
-we estimate it separately by bridge sampling. When \(\rho=1\), \(U=0\)
+we estimate it separately by bridge sampling. When \(\rho=1\), \(\mathbf{U}=\mathbf{0}\)
 and the binomial factors are 1, so only the continuous unknowns remain.
 
 \subsection{Bridge sampling}
 
-First suppose the unknowns form a continuous vector \(x\), with
-unnormalised density \(q(x)\) and posterior density
-\(q(x)/p(C^{(\mathrm{obs})})\). With complete reporting,
-\(x=(\theta,z)\); the next subsection gives an equivalent continuous
+First suppose the unknowns form a continuous vector \(\mathbf{x}\), with
+unnormalised density \(\tilde p(\mathbf{x})\) and posterior density
+\(\tilde p(\mathbf{x})/p(\mathbf{D})\). With complete reporting,
+\(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z})\); the next subsection gives an equivalent continuous
 representation when unreported counts are present.
 
 Bridge sampling combines posterior samples with independent samples from a
-proposal distribution whose normalised density \(g(x)\) can be evaluated.
-For any positive bridge function \(h(x)\) with finite, nonzero expectations,
+proposal distribution whose normalised density \(g(\mathbf{x})\) can be evaluated.
+For any positive bridge function \(h(\mathbf{x})\) with finite, nonzero expectations,
 \begin{equation}
-  p\left(C^{(\mathrm{obs})}\right)
-  =\frac{\mathrm{E}_g[q(x)h(x)]}
-  {\mathrm{E}_{\mathrm{post}}[g(x)h(x)]}.
+  p\left(\mathbf{D}\right)
+  =\frac{\mathrm{E}_g[\tilde p(\mathbf{x})h(\mathbf{x})]}
+  {\mathrm{E}_{\mathrm{post}}[g(\mathbf{x})h(\mathbf{x})]}.
 \end{equation}
-The two expectations contain the same integral of \(q(x)g(x)h(x)\), with
+The two expectations contain the same integral of \(\tilde p(\mathbf{x})g(\mathbf{x})h(\mathbf{x})\), with
 the denominator additionally divided by the evidence. Replacing the
 expectations by sample averages therefore gives an estimate of the
 evidence. The proposal should overlap the posterior well, and the bridge
@@ -292,14 +294,14 @@ function weights the two averages to control their Monte Carlo variation.
 We use the bridge function of Meng and Wong (1996), which minimises the
 asymptotic relative mean squared error for independent samples. This choice
 depends on the unknown evidence, so it leads to an iterative estimate
-(Gronau et al., 2017). Given \(N_1\) posterior samples \(x_i\), \(N_2\)
-independent proposal samples \(\tilde x_j\), and the density ratio
-\(\ell(x)=q(x)/g(x)\), we update
+(Gronau et al., 2017). Given \(N_1\) posterior samples \(\mathbf{x}_i\), \(N_2\)
+independent proposal samples \(\tilde{\mathbf{x}}_j\), and the density ratio
+\(\ell(\mathbf{x})=\tilde p(\mathbf{x})/g(\mathbf{x})\), we update
 \begin{equation}
   \hat p^{(n+1)}=\frac{\displaystyle\frac{1}{N_2}\sum_{j=1}^{N_2}
-  \frac{\ell(\tilde x_j)}{s_1\ell(\tilde x_j)+s_2\hat p^{(n)}}}
+  \frac{\ell(\tilde{\mathbf{x}}_j)}{s_1\ell(\tilde{\mathbf{x}}_j)+s_2\hat p^{(n)}}}
   {\displaystyle\frac{1}{N_1}\sum_{i=1}^{N_1}
-  \frac{1}{s_1\ell(x_i)+s_2\hat p^{(n)}}}
+  \frac{1}{s_1\ell(\mathbf{x}_i)+s_2\hat p^{(n)}}}
 \end{equation}
 until convergence, with weights
 \begin{equation}
@@ -342,71 +344,71 @@ posterior draw of \(U_t\), draw an independent \(V_t\) uniformly on
 \end{equation}
 This first chooses a point uniformly within the reference CDF's probability
 interval for \(U_t\), then applies the standard normal quantile function.
-Each count \(k\) consequently corresponds to an interval
+Each count \(u\) consequently corresponds to an interval
 \begin{equation}
-  A_t(k)=\left\{y_t:
-  F_t^{(\mathrm{ref})}(k-1)\leq\Phi(y_t)<F_t^{(\mathrm{ref})}(k)\right\}.
+  A_t(u)=\left\{y_t:
+  F_t^{(\mathrm{ref})}(u-1)\leq\Phi(y_t)<F_t^{(\mathrm{ref})}(u)\right\}.
 \end{equation}
 These intervals partition the real line. A continuous value \(y_t\)
 therefore determines a unique count \(U_t(y_t)\), and we can recover the
-whole count vector as \(U(y)=(U_t(y_t))_{t=1}^{T}\).
+whole count vector as \(\mathbf{U}(\mathbf{y})=(U_t(y_t))_{t=1}^{T}\).
 
-Conditional on \(U_t=k\), \(y_t\) has a standard normal distribution
-restricted to \(A_t(k)\). This interval has standard normal probability
-\(p_t^{(\mathrm{ref})}(k)\), so the conditional density is
-\(\phi(y_t)/p_t^{(\mathrm{ref})}(k)\) on \(A_t(k)\), and zero outside it.
+Conditional on \(U_t=u\), \(y_t\) has a standard normal distribution
+restricted to \(A_t(u)\). This interval has standard normal probability
+\(p_t^{(\mathrm{ref})}(u)\), so the conditional density is
+\(\phi(y_t)/p_t^{(\mathrm{ref})}(u)\) on \(A_t(u)\), and zero outside it.
 The reference PMF thus specifies both the transformation and its density
 correction.
 
 \subsubsection{Preserving the evidence and posterior samples}
 
-Define the continuous unnormalised density
+The joint density of \((\boldsymbol{\theta},\mathbf{z},\mathbf{y})\) and the observed data is then
 \begin{equation}
-  q(\theta,z,y)=\tilde p\left(\theta,z,U(y)\right)
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})=\tilde p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
   \prod_{t=1}^{T}\frac{\phi(y_t)}{p_t^{(\mathrm{ref})}\left(U_t(y_t)\right)}.
 \end{equation}
-For fixed \((\theta,z,U)\), integrate over all \(y\) with
+For fixed \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), integrate over all \(\mathbf{y}\) with
 \(y_t\in A_t(U_t)\). The first factor is constant on this region, and
 each conditional density in the product integrates to 1. The result is
-\(\tilde p(\theta,z,U)\). Summing over the regions for every count vector
+\(\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})\). Summing over the regions for every count vector
 therefore gives
 \begin{equation}
-  \int q(\theta,z,y)\,dy=\sum_U\tilde p(\theta,z,U).
+  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\,d\mathbf{y}=\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}).
 \end{equation}
-Integrating over \(\theta\) and \(z\) then gives the original evidence.
+Integrating over \(\boldsymbol{\theta}\) and \(\mathbf{z}\) then gives the original evidence.
 This identity holds for any reference PMFs with positive mass at every
 count; their choice controls how well the normal proposal can approximate
 the transformed posterior.
 
 The same construction supplies the posterior samples needed for bridge
 sampling: apply Equation~\eqref{eq:count-dequantisation} to every MCMC draw
-of \((\theta,z,U)\), using fresh, independent uniforms. The resulting
+of \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), using fresh, independent uniforms. The resulting
 joint density is the original posterior density multiplied by the
-conditional densities used to generate \(y\), namely
-\(q(\theta,z,y)/p(C^{(\mathrm{obs})})\). We can therefore use the density
-\(q\) and these samples directly in the continuous bridge sampler.
+conditional densities used to generate \(\mathbf{y}\), namely
+\(\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})/p(\mathbf{D})\). We can therefore apply the continuous bridge sampler
+with \(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\), using these samples.
 
 For the weights, \(N_1^{(\mathrm{eff})}\) is computed before adding the
-uniforms, from the samples of \((\theta,z,U)\), excluding constant
+uniforms, from the samples of \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), excluding constant
 dimensions. This prevents the auxiliary randomness from inflating the
 effective sample size. If no dimensions vary, we take
 \(N_1^{(\mathrm{eff})}=N_1\); for fixed counts, the uniforms generate
-independent draws of \(y\).
+independent draws of \(\mathbf{y}\).
 
 \subsubsection{Choosing the reference PMFs}
 
-Let \(p_t^{(\mathrm{post})}(k)=\Prob{U_t=k\mid C^{(\mathrm{obs})}}\) be the
+Let \(p_t^{(\mathrm{post})}(u)=\Prob{U_t=u\mid\mathbf{D}}\) be the
 posterior marginal PMF of \(U_t\). Weighting the conditional density for
-\(y_t\) given \(U_t=k\) by this probability gives its posterior marginal
+\(y_t\) given \(U_t=u\) by this probability gives its posterior marginal
 density:
 \begin{equation}
-  \phi(y_t)\,\frac{p_t^{(\mathrm{post})}(k)}{p_t^{(\mathrm{ref})}(k)}
-  \qquad\text{for }y_t\in A_t(k).
+  \phi(y_t)\,\frac{p_t^{(\mathrm{post})}(u)}{p_t^{(\mathrm{ref})}(u)}
+  \qquad\text{for }y_t\in A_t(u).
 \end{equation}
 If the reference PMF matched the posterior marginal PMF exactly, the ratio
 would be 1 and \(y_t\) would be standard normal. A close approximation
 therefore gives near-normal marginals. Dependence between the \(y_t\),
-\(\theta\) and \(z\) remains, so their joint posterior can still be
+\(\boldsymbol{\theta}\) and \(\mathbf{z}\) remains, so their joint posterior can still be
 non-normal; the multivariate normal proposal captures this dependence
 approximately.
 
@@ -448,12 +450,12 @@ many days with small counts.
 \subsubsection{Risks}
 
 \begin{align}
-  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})C_{t+1-a},\\
-  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
+  \Lambda^{(\mathrm{rem})} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})C_{T+1-a},\\
+  N^{(\mathrm{rem})} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}},
 \end{align}
 and future cases have \(\PoissonDist{\Rfut}\) offspring. Hence
 \begin{equation}
-  \RAC(t)=\RAT(t)=1-\exp(-\Rfut\Lambda^{(\mathrm{rem})}_{t}).
+  \RAC=\RAT=1-\exp(-\Rfut\Lambda^{(\mathrm{rem})}).
 \end{equation}
 
 \subsection{SSD model}
@@ -467,16 +469,16 @@ and future cases have \(\PoissonDist{\Rfut}\) offspring. Hence
 
 \subsubsection{Risks}
 
-Existing cases' infectiousness ends by day \(t+m_{\mathrm{ser}}\), so no
+Existing cases' infectiousness ends by day \(T+m_{\mathrm{ser}}\), so no
 future case occurs if and only if \(C_\tau=0\) for
-\(\tau=t+1,\ldots,t+m_{\mathrm{ser}}\). Given no cases on days
-\(t+1,\ldots,\tau-1\), only existing cases contribute to \(\lambda_\tau\), so
+\(\tau=T+1,\ldots,T+m_{\mathrm{ser}}\). Given no cases on days
+\(T+1,\ldots,\tau-1\), only existing cases contribute to \(\lambda_\tau\), so
 \begin{align}
-  \nonumber\RAC(t)=\RAT(t)
-  &=1-\prod_{\tau=t+1}^{t+m_{\mathrm{ser}}}\NBPMF{0}{\Rfut
-  \sum_{s=\tau-t}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}{k}\\
-  &=1-\prod_{\tau=t+1}^{t+m_{\mathrm{ser}}}{\left(\frac{k}{k+\Rfut
-  \sum_{s=\tau-t}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}\right)}^{k}.
+  \nonumber\RAC=\RAT
+  &=1-\prod_{\tau=T+1}^{T+m_{\mathrm{ser}}}\NBPMF{0}{\Rfut
+  \sum_{s=\tau-T}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}{k}\\
+  &=1-\prod_{\tau=T+1}^{T+m_{\mathrm{ser}}}{\left(\frac{k}{k+\Rfut
+  \sum_{s=\tau-T}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}\right)}^{k}.
 \end{align}
 
 \subsection{SSE model}
@@ -490,14 +492,14 @@ future case occurs if and only if \(C_\tau=0\) for
 \subsubsection{Risks}
 
 \begin{equation}
-  N^{(\mathrm{rem})}_{t} \sim
-  \NBDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}}{k\Lambda^{(\mathrm{rem})}_{t}},
+  N^{(\mathrm{rem})} \sim
+  \NBDist{\Rfut\Lambda^{(\mathrm{rem})}}{k\Lambda^{(\mathrm{rem})}},
 \end{equation}
-with \(\Lambda^{(\mathrm{rem})}_{t}\) as in the Poisson model, and future
+with \(\Lambda^{(\mathrm{rem})}\) as in the Poisson model, and future
 cases have \(\NBDist{\Rfut}{k}\) offspring. Hence
 \begin{equation}
-  \RAC(t)=\RAT(t)=
-  1-{\left(\frac{k}{k+\Rfut}\right)}^{k\Lambda^{(\mathrm{rem})}_{t}}.
+  \RAC=\RAT=
+  1-{\left(\frac{k}{k+\Rfut}\right)}^{k\Lambda^{(\mathrm{rem})}}.
 \end{equation}
 
 \subsection{SSI model}
@@ -511,16 +513,16 @@ cases have \(\NBDist{\Rfut}{k}\) offspring. Hence
 
 \subsubsection{Risks}
 
-Additionally conditioning on \(Y_\tau\) for \(\tau\leq t\),
+Additionally conditioning on \(Y_\tau\) for \(\tau\leq T\),
 \begin{align}
-  \Lambda^{(\mathrm{rem})}_{t} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})Y_{t+1-a},\\
-  N^{(\mathrm{rem})}_{t} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}}.
+  \Lambda^{(\mathrm{rem})} &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})Y_{T+1-a},\\
+  N^{(\mathrm{rem})} &\sim \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}}.
 \end{align}
 \(Y_t\) is the sum of \(C_t\) independent \(\GammaDist{k}{k}\) individual
 infectiousness values, and integrating these out, future cases have
 \(\NBDist{\Rfut}{k}\) offspring. Hence
 \begin{equation}
-  \RAC(t)=\RAT(t)=1-\exp(-\Rfut\Lambda^{(\mathrm{rem})}_{t}).
+  \RAC=\RAT=1-\exp(-\Rfut\Lambda^{(\mathrm{rem})}).
 \end{equation}
 
 \section{Symptom onset-anchored models}
@@ -541,14 +543,14 @@ allocations, retaining any infectiousness latents in the sequential model.
 In each, \(I_t\sim\PoissonDist{\mu_t}\) given the history.
 
 Under the conditioning stated for each model, Poisson splitting leaves
-independent, unrevealed infection components with onset after \(t\);
+independent, unrevealed infection components with onset after \(T\);
 nonnegative TOST prevents these individuals from affecting the history
-before onset. Hence \(N_t^{(\mathrm{inc})}\) is independent of
-\(N_t^{(\mathrm{rem})}\), with
+before onset. Hence \(N^{(\mathrm{inc})}\) is independent of
+\(N^{(\mathrm{rem})}\), with
 \begin{align}
-  \bar N_t^{(\mathrm{inc})} &= \sum_{a=1}^{m_{\mathrm{inc}}}
-  (1-\incCDF_{a-1})\mu_{t+1-a},\\
-  N^{(\mathrm{inc})}_{t} &\sim \PoissonDist{\bar N_t^{(\mathrm{inc})}}.
+  \bar N^{(\mathrm{inc})} &= \sum_{a=1}^{m_{\mathrm{inc}}}
+  (1-\incCDF_{a-1})\mu_{T+1-a},\\
+  N^{(\mathrm{inc})} &\sim \PoissonDist{\bar N^{(\mathrm{inc})}}.
 \end{align}
 
 \subsection{Poisson-SO model}
@@ -571,18 +573,18 @@ before onset. Hence \(N_t^{(\mathrm{inc})}\) is independent of
 \subsubsection{Risks}
 
 \begin{align}
-  \Lambda^{(\mathrm{rem})}_{t}&=\sum_{a=1}^{m_{\mathrm{tost}}}
-  (1-\tostCDF_{a-1})C_{t+1-a},\\
-  N^{(\mathrm{rem})}_{t} &\sim
-  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
+  \Lambda^{(\mathrm{rem})}&=\sum_{a=1}^{m_{\mathrm{tost}}}
+  (1-\tostCDF_{a-1})C_{T+1-a},\\
+  N^{(\mathrm{rem})} &\sim
+  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}},
 \end{align}
 and future cases have \(\PoissonDist{\Rfut}\) offspring, so
 \(\offPMF_0=e^{-\Rfut}\). Hence
 \begin{align}
-  \RAC(t)&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}_{t}+\bar
-  N_t^{(\mathrm{inc})}\right)\right),\\
-  \RAT(t)&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}_{t}+\left(1-\offPMF_0\right)\bar
-  N_t^{(\mathrm{inc})}\right)\right).
+  \RAC&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}+\bar
+  N^{(\mathrm{inc})}\right)\right),\\
+  \RAT&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}+\left(1-\offPMF_0\right)\bar
+  N^{(\mathrm{inc})}\right)\right).
 \end{align}
 
 \subsection{SSE-SO model}
@@ -613,19 +615,19 @@ Equivalent to:
 
 \subsubsection{Risks}
 
-Additionally conditioning on \(Z_\tau\) for \(\tau\leq t\),
+Additionally conditioning on \(Z_\tau\) for \(\tau\leq T\),
 \begin{equation}
-  N^{(\mathrm{rem})}_{t} \sim
-  \NBDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}}{k\Lambda^{(\mathrm{rem})}_{t}},
+  N^{(\mathrm{rem})} \sim
+  \NBDist{\Rfut\Lambda^{(\mathrm{rem})}}{k\Lambda^{(\mathrm{rem})}},
 \end{equation}
-with \(\Lambda^{(\mathrm{rem})}_{t}\) as in the Poisson-SO model, and
+with \(\Lambda^{(\mathrm{rem})}\) as in the Poisson-SO model, and
 future cases have \(\NBDist{\Rfut}{k}\) offspring, so
 \(\offPMF_0=\left(k/(k+\Rfut)\right)^{k}\). Hence
 \begin{align}
-  \RAC(t)&=1-\left(\frac{k}{k+\Rfut}\right)^{k\Lambda_{t}^{(\mathrm{rem})}}\exp\left(-\bar
-  N_t^{(\mathrm{inc})}\right),\\
-  \RAT(t)&=1-\left(\frac{k}{k+\Rfut}\right)^{k\Lambda_{t}^{(\mathrm{rem})}}\exp\left(-\left(1-\offPMF_0\right)\bar
-  N_t^{(\mathrm{inc})}\right).
+  \RAC&=1-\left(\frac{k}{k+\Rfut}\right)^{k\Lambda^{(\mathrm{rem})}}\exp\left(-\bar
+  N^{(\mathrm{inc})}\right),\\
+  \RAT&=1-\left(\frac{k}{k+\Rfut}\right)^{k\Lambda^{(\mathrm{rem})}}\exp\left(-\left(1-\offPMF_0\right)\bar
+  N^{(\mathrm{inc})}\right).
 \end{align}
 
 \subsection{SSI-SO model}
@@ -649,21 +651,21 @@ future cases have \(\NBDist{\Rfut}{k}\) offspring, so
 
 \subsubsection{Risks}
 
-Additionally conditioning on \(Y_\tau\) for \(\tau\leq t\),
+Additionally conditioning on \(Y_\tau\) for \(\tau\leq T\),
 \begin{align}
-  \Lambda^{(\mathrm{rem})}_{t}&=\sum_{a=1}^{m_{\mathrm{tost}}}
-  (1-\tostCDF_{a-1})Y_{t+1-a},\\
-  N^{(\mathrm{rem})}_{t} &\sim
-  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}_{t}},
+  \Lambda^{(\mathrm{rem})}&=\sum_{a=1}^{m_{\mathrm{tost}}}
+  (1-\tostCDF_{a-1})Y_{T+1-a},\\
+  N^{(\mathrm{rem})} &\sim
+  \PoissonDist{\Rfut\Lambda^{(\mathrm{rem})}},
 \end{align}
 and, integrating out the Gamma infectiousness of each future case as in
 the SSI model, future cases have \(\NBDist{\Rfut}{k}\) offspring, so
 \(\offPMF_0=\left(k/(k+\Rfut)\right)^{k}\). Hence
 \begin{align}
-  \RAC(t)&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}_{t}+\bar
-  N_t^{(\mathrm{inc})}\right)\right),\\
-  \RAT(t)&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}_{t}+\left(1-\offPMF_0\right)\bar
-  N_t^{(\mathrm{inc})}\right)\right).
+  \RAC&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}+\bar
+  N^{(\mathrm{inc})}\right)\right),\\
+  \RAT&=1-\exp\left(-\left(\Rfut\Lambda^{(\mathrm{rem})}+\left(1-\offPMF_0\right)\bar
+  N^{(\mathrm{inc})}\right)\right).
 \end{align}
 
 \begin{appendix}
@@ -686,8 +688,8 @@ the SSI model, future cases have \(\NBDist{\Rfut}{k}\) offspring, so
   By the thinning property of Poisson distributions, the reported and
   unreported counts given the history are then independent, with
   \begin{align}
-    C_t^{(\mathrm{obs})} &\sim \PoissonDist{\rho M_t},\\
-    C_t^{(\mathrm{unobs})} &\sim \PoissonDist{(1-\rho) M_t}.
+    D_t &\sim \PoissonDist{\rho M_t},\\
+    U_t &\sim \PoissonDist{(1-\rho) M_t}.
   \end{align}
 
   \subsection{Models with negative binomial case counts}
@@ -701,10 +703,10 @@ the SSI model, future cases have \(\NBDist{\Rfut}{k}\) offspring, so
   Appendix~\ref{sec:nb-thinning}), the reported and unreported counts given
   the history are then dependent, with
   \begin{align}
-    C_t^{(\mathrm{obs})} &\sim \NBDist{\rho M_t}{r_t},\\
-    C_t^{(\mathrm{unobs})}\mid C_t^{(\mathrm{obs})} &\sim
-    \NBDist{\frac{(1-\rho)M_t(r_t+C_t^{(\mathrm{obs})})}{\rho M_t
-    +r_t}}{r_t+C_t^{(\mathrm{obs})}}.
+    D_t &\sim \NBDist{\rho M_t}{r_t},\\
+    U_t\mid D_t &\sim
+    \NBDist{\frac{(1-\rho)M_t(r_t+D_t)}{\rho M_t
+    +r_t}}{r_t+D_t}.
   \end{align}
   In the SSE model, both are point masses at zero when \(\lambda_t=0\).
 
