@@ -123,7 +123,7 @@ _GATE_CRITERION_TITLES = {
 _DELAY_XLABELS = {
     "serial_interval": "Serial interval (days)",
     "inc_period": "Incubation period (days)",
-    "tost": "Time from symptom onset to transmission (days)",
+    "tost": "Time from onset of symptoms to transmission (days)",
 }
 
 # A serial interval is a TOST then an incubation period, so its colour is the mix of theirs:

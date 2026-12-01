@@ -474,7 +474,7 @@ def test_plot_delay_distribution():
     np.testing.assert_array_equal([bar.get_height() for bar in bars], delay.prob)
     # Whole bars from lag 0, so the distribution of a delay that can be zero isn't cut
     assert ax.get_xlim() == (-0.5, 10.5)
-    assert ax.get_xlabel() == "Time from symptom onset to transmission (days)"
+    assert ax.get_xlabel() == "Time from onset of symptoms to transmission (days)"
     assert not ax.get_lines()
     assert ax.get_legend() is None
 

@@ -51,9 +51,7 @@ def test_implied_serial_interval():
 
 def test_implied_serial_interval_matches_input_moments():
     # The TOST's mean and variance are those of the serial interval less those of the
-    # incubation period, so the implied serial interval should nearly match the input one,
-    # up to the incubation period's mass below one day (about 2%), which discretisation
-    # folds into lag 1
+    # incubation period, so the implied serial interval should nearly match the input one
     delay_by_name = {
         delay_name: DelayDistribution.from_df(df=pd.read_csv(path))
         for delay_name, path in get_inputs_delay_distributions_plots()[
@@ -66,5 +64,5 @@ def test_implied_serial_interval_matches_input_moments():
     serial_interval = delay_by_name["serial_interval"]
     for moment in (1, 2):
         assert np.sum(implied.lags**moment * implied.prob) == pytest.approx(
-            np.sum(serial_interval.lags**moment * serial_interval.prob), rel=5e-3
+            np.sum(serial_interval.lags**moment * serial_interval.prob), rel=1e-3
         )
