@@ -232,3 +232,15 @@ CLAUDE.local.md
 # Full MCMC traces (large, and rewritten on every run); the tracked posterior.csv files
 # hold the samples needed for plots
 results/**/trace.nc
+
+# LaTeX build files (notes/, supplement/; *.log is ignored above)
+*.aux
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+*.toc
+*.out
+*.bbl
+*.blg
+*.lof
+*.lot

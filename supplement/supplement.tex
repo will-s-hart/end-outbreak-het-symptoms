@@ -1,0 +1,537 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[labelfont=bf,labelsep=period]{caption}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{longtable}
+
+\graphicspath{{../figures/}}
+
+\newcommand{\PoissonDist}[1]{\mathrm{Poisson}\left(#1\right)}
+\newcommand{\NBDist}[2]{\mathrm{NB}\left(\mathrm{mean}=#1,
+\mathrm{dispersion}=#2\right)}
+\newcommand{\MultinomialDist}[2]{\mathrm{Multinomial}\left(#1; #2\right)}
+\newcommand{\GammaDist}[2]{\mathrm{Gamma}\left(\mathrm{shape}=#1,
+\mathrm{rate}=#2\right)}
+\newcommand{\serPMF}{p^{(\mathrm{ser})}}
+\newcommand{\incPMF}{p^{(\mathrm{inc})}}
+\newcommand{\tostPMF}{p^{(\mathrm{tost})}}
+\newcommand{\offPMF}{p^{(\mathrm{off})}}
+\newcommand{\offPGF}{G^{(\mathrm{off})}}
+\newcommand{\remPGF}{G^{(\mathrm{rem})}}
+\newcommand{\incPGF}{G^{(\mathrm{inc})}}
+\newcommand{\serCDF}{F^{(\mathrm{ser})}}
+\newcommand{\incCDF}{F^{(\mathrm{inc})}}
+\newcommand{\tostCDF}{F^{(\mathrm{tost})}}
+\newcommand{\Rbefore}{R^{(\mathrm{before})}}
+\newcommand{\Nrem}{N^{(\mathrm{rem})}}
+\newcommand{\Ninc}{N^{(\mathrm{inc})}}
+\newcommand{\Nincbar}{\bar N^{(\mathrm{inc})}}
+\newcommand{\Lrem}{\Lambda^{(\mathrm{rem})}}
+\newcommand{\RAC}{\mathrm{RAC}}
+\newcommand{\RAT}{\mathrm{RAT}}
+\newcommand{\RST}{\mathrm{RST}}
+\newcommand{\RAR}{\mathrm{RAR}}
+\newcommand{\NBPMF}[3]{p_{\mathrm{NB}}\left(#1; \mathrm{mean}=#2,
+\mathrm{dispersion}=#3\right)}
+\newcommand{\Prob}[1]{p\left(#1\right)}
+\newcommand{\placeholder}[1]{\textcolor{gray}{[#1]}}
+
+\renewcommand{\thesubsection}{S\arabic{subsection}}
+\renewcommand{\thesubsubsection}{\thesubsection.\arabic{subsubsection}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\title{Supplementary material for \textit{XX}}
+\author{WS Hart, I Glassbrook, A Buxton, RN Thompson}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+% ===========================================================================
+\section*{Supplementary Text}
+
+% ---------------------------------------------------------------------------
+\subsection{Symptom onset-anchored transmission models}\label{sec:so-models}
+In each of the symptom onset-anchored (SO) transmission models, the
+incidence of new infections, \(I(t)\), on each day \(t\) is defined based on the
+number of symptom onsets, \(C_{t-s}\), on days \(t-s\) up to and
+including \(t\) and the TOST distribution with probability mass function (PMF)
+\(\tostPMF_s\). As described for the Poisson-SO model in the main
+text, in each SO model, new infections are then allocated to future
+onset days and \(C(t)\) is calculated as follows:
+\begin{align}
+  \label{eq:so-cases-from-infections}C_t &=
+  \sum_{s=1}^{m_{\mathrm{inc}}} I_{t-s,s},\\
+  I_{t,1}, \ldots, I_{t,m_{\mathrm{inc}}} &\sim
+  \MultinomialDist{I_t}{\incPMF_{1},
+  \ldots, \incPMF_{m_{\mathrm{inc}}}},
+\end{align}
+where \(I_{t,s}\) is the number of day-\(t\) infections with
+incubation period \(s\) days, \(\incPMF_s\) is the incubation period
+PMF, and \(m_{\mathrm{inc}}\) is the maximum incubation period.
+
+Below, we define the SSE-SO and SSI-SO models, and provide equivalent
+forms of each model without the unobserved infection counts.
+
+\subsubsection{SSE-SO model}
+\label{sec:sse-so}
+The daily infection incidence in the SSE-SO model is defined by
+\begin{align}
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
+  I_t &\sim \NBDist{R_{t}\lambda_{t}}{k\lambda_{t}},
+\end{align}
+where \(\lambda_{t}\) is the total infectiousness on day \(t\), \(R_{t}\) is the
+time-dependent reproduction number, and \(m_{\mathrm{tost}}\) is the
+maximum TOST.
+
+To derive an equivalent form without the unobserved infection counts, we first
+rewrite the negative binomial incidence in terms of a Poisson-gamma mixture:
+\begin{align}
+  Z_t &\sim \GammaDist{k\lambda_{t}}{k},\\
+  I_t &\sim \PoissonDist{R_{t}Z_t},
+\end{align}
+where \(Z_{t}\) characterises the aggregate relative transmission
+potential on day \(t\). Poisson splitting then gives that the \(I_{t,s}\) are
+independent with \(I_{t,s}\sim\PoissonDist{\incPMF_s R_{t}Z_t}\), and
+substituting into
+the expression for \(C_t\) in
+equation~\eqref{eq:so-cases-from-infections} gives the equivalent model form,
+\begin{align}
+  C_t &\sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
+  \incPMF_{s} \mu_{t-s}},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_{s} C_{t-s},\\
+  Z_t &\sim \GammaDist{k\lambda_{t}}{k},\\
+  \mu_t &= R_{t}Z_t,
+\end{align}
+where \(\mu_t\) gives the expected number of new infections on day
+\(t\) conditional on the incidence up to (and including) day \(t\)
+and the transmission potential \(Z_t\).
+
+\subsubsection{SSI-SO model}
+\label{sec:ssi-so}
+
+The daily infection incidence in the SSI-SO model is defined by
+\begin{align}
+  Y_t &\sim \GammaDist{kC_t}{k},\\
+  \lambda_{t} &= \sum_{s=0}^{m_{\mathrm{tost}}} \tostPMF_s Y_{t-s},\\
+  I_t &\sim \PoissonDist{R_{t}\lambda_{t}},
+\end{align}
+where \(Y_t\) characterises the aggregate relative transmission
+potential of cases with symptom onset on day \(t\).
+
+A similar argument to that used for the Poisson-SO and SSE-SO models
+leads to the
+equivalent form,
+\begin{align}
+  C_t &\sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
+  \incPMF_{s} \mu_{t-s}},\\
+  Y_t &\sim \GammaDist{kC_t}{k},\\
+  \mu_t &= R_{t}\sum_{s=0}^{m_{\mathrm{tost}}}
+  \tostPMF_{s} Y_{t-s},
+\end{align}
+where \(\mu_t\) again gives the conditional expected number of new
+infections on day
+\(t\).
+
+% ---------------------------------------------------------------------------
+\subsection{Parameter inference}\label{sec:inference}
+
+\paragraph{Transmission potentials.}
+\placeholder{Standard normal \(z_t\); positive shape \(\alpha_t\), rate
+\(k\).}
+\begin{equation}
+  F_{\alpha_t,k}^{-1}\left(\Phi(z_t)\right).
+\end{equation}
+
+\paragraph{General joint posterior.}
+\begin{equation}
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
+  =\pi(\boldsymbol{\theta})\prod_t\phi(z_t)
+  \prod_{t=1}^{T}p_t(C_t)\Prob{D_t\mid C_t},\qquad
+  \Prob{\boldsymbol{\theta},\mathbf{z},\mathbf{U}\mid\mathbf{D}}
+  =\frac{\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})}
+  {\Prob{\mathbf{D}}}.
+  \label{eq:joint}
+\end{equation}
+
+% ---------------------------------------------------------------------------
+\subsection{Model evidence}
+\label{sec:evidence}
+
+\subsubsection{Evidence as a normalising constant}
+
+\begin{equation}
+  \Prob{\mathbf{D}}
+  =\sum_{\mathbf{U}}\int\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
+  \,d\boldsymbol{\theta}\,d\mathbf{z}.
+\end{equation}
+
+\subsubsection{Bridge sampling}
+
+\paragraph{Bridge sampling identity.}
+\begin{equation}
+  \Prob{\mathbf{D}}
+  =\frac{\mathrm{E}_g[\tilde p(\mathbf{x})h(\mathbf{x})]}
+  {\mathrm{E}_{\mathrm{post}}[g(\mathbf{x})h(\mathbf{x})]}.
+\end{equation}
+
+\paragraph{Iterative estimate.}
+\(\ell(\mathbf{x})=\tilde p(\mathbf{x})/g(\mathbf{x})\).
+\begin{equation}
+  \hat p^{(n+1)}=\frac{\displaystyle\frac{1}{N_2}\sum_{j=1}^{N_2}
+    \frac{\ell(\tilde{\mathbf{x}}_j)}{s_1\ell(\tilde{\mathbf{x}}_j)
+  +s_2\hat p^{(n)}}}
+  {\displaystyle\frac{1}{N_1}\sum_{i=1}^{N_1}
+  \frac{1}{s_1\ell(\mathbf{x}_i)+s_2\hat p^{(n)}}},\qquad
+  s_1=\frac{N_1^{(\mathrm{eff})}}{N_1^{(\mathrm{eff})}+N_2},\quad
+  s_2=\frac{N_2}{N_1^{(\mathrm{eff})}+N_2}.
+\end{equation}
+
+\paragraph{Proposal and standard error.}
+\placeholder{Multivariate normal proposal fitted to first half of each
+chain; \(N_1^{(\mathrm{eff})}\); standard error of \(\log\hat p\).}
+
+\subsubsection{Unreported counts}\label{sec:dequantisation}
+
+\paragraph{Mapping a count to a continuous variable.}
+\begin{equation}
+  y_t=\Phi^{-1}\left(F_t^{(\mathrm{ref})}(U_t-1)
+  +V_t\,p_t^{(\mathrm{ref})}(U_t)\right),\qquad
+  V_t\sim\mathrm{Uniform}[0,1),
+  \label{eq:count-dequantisation}
+\end{equation}
+\begin{equation}
+  A_t(u)=\left\{y_t:
+  F_t^{(\mathrm{ref})}(u-1)\leq\Phi(y_t)<F_t^{(\mathrm{ref})}(u)\right\}.
+\end{equation}
+
+\paragraph{Preserving the evidence and posterior samples.}
+\begin{equation}
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})
+  =\tilde p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
+  \prod_{t=1}^{T}\frac{\phi(y_t)}{p_t^{(\mathrm{ref})}\left(U_t(y_t)\right)},
+\end{equation}
+\begin{equation}
+  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\,d\mathbf{y}
+  =\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}).
+\end{equation}
+
+\paragraph{Posterior marginals.}
+\begin{equation}
+  \phi(y_t)\,\frac{p_t^{(\mathrm{post})}(u)}{p_t^{(\mathrm{ref})}(u)}
+  \qquad\text{for }y_t\in A_t(u).
+\end{equation}
+
+\paragraph{Reference PMFs.}
+\begin{equation}
+  p_t^{(\mathrm{ref})}=(1-\epsilon)\,p_t^{(\mathrm{emp})}
+  +\epsilon\,p_t^{(\mathrm{geom})},\qquad\epsilon=10^{-3}.
+\end{equation}
+
+% ---------------------------------------------------------------------------
+\subsection{End-of-outbreak risk measures}\label{sec:risks}
+
+As described in the main text, we considered different measures of
+the risk of withdrawing
+the Ebola response team [CLAUDE: please set up automatic
+abbreviations] on day \(T\) -- the RAC, RAT, RST and RAR --
+assuming a constant reproduction number, \(\Rbefore\), from day \(T+1\) onwards.
+In each of the models other than the SSD model (which is treated
+separately below), we let \(\Nrem\) be the number of transmissions
+after day \(T\) by cases with symptom onset on or before day
+\(T\), and, in the symptom onset-based models, \(\Ninc\) be the
+number of individuals infected on or before day \(T\) with symptom
+onset after day \(T\); here, for convenience, we define \(\Ninc=0\)
+in the serial interval-based models so that the formulae below apply
+to all the models. We define \(\remPGF\) and \(\incPGF\) to be
+the probability generating functions (PGFs) of \(\Nrem\) and
+\(\Ninc\), respectively. We also let \(N=\Nrem+\Ninc\) be the total number of
+future cases infected by the existing cases.
+
+Throughout this section, we require the PGFs of a Poisson
+distribution with mean \(\mu\) and a negative binomial distribution
+with mean \(\mu\) and dispersion \(\kappa\):
+\begin{align}
+  G_{\text{Poisson}}(z;\mu) &= \exp(-\mu(1-z)),\\
+  G_{\text{NB}}(z;\mu,\kappa) &=
+  \left(1+\frac{\mu}{\kappa}(1-z)\right)^{-\kappa}.
+\end{align}
+In particular, the offspring distribution of each future case is
+Poisson with mean
+\(R^{(\mathrm{before})}\) in the Poisson and Poisson-SO models, and
+negative binomial with mean \(R^{(\mathrm{before})}\) and dispersion
+\(k\) in the SSE, SSI, SSE-SO and SSI-SO models, giving probability
+generating functions
+\begin{equation}
+  \offPGF(z)=
+  \begin{cases}
+    G_{\text{Poisson}}(z;R^{(\mathrm{before})}),&\text{Poisson and
+    Poisson-SO models},\\
+    G_{\text{NB}}(z;R^{(\mathrm{before})},k),&\text{SSE, SSI, SSE-SO and
+    SSI-SO models}.
+  \end{cases}
+\end{equation}
+
+\subsubsection{General risk formulae}
+\paragraph{RAC and RAT.}
+As shown in the main text, the RAC and RAT are given by
+\begin{align}
+  \RAC&=1-\Prob{\Nrem=0}\Prob{\Ninc=0},\\
+  \RAT&=1-\Prob{\Nrem=0}\incPGF\left(\offPMF_0\right),
+\end{align}
+where \(\offPMF_0=\offPGF(0)\) is the probability that a future case
+has no offspring. We
+write this as
+\begin{align}
+  \RAC&=1-\remPGF(0)\incPGF(0),\\
+  \RAT&=1-\remPGF(0)\incPGF\left(\offPMF_0\right),
+\end{align}
+so that specifying \(\remPGF\) and \(\incPGF\) under each model
+(alongside the offspring distribution PGFs given above) is sufficient
+to calculate the RAC and RAT (as well as the RST and RAR, as shown below).
+
+\paragraph{RST.}
+Each of the \(N\) future cases infected by
+the existing cases initiates an independent lineage that eventually
+becomes extinct with
+probability \(q\), where \(q\) is the smallest root in \([0,1]\) of
+\(q=\offPGF(q)\) [CLAUDE - add Lloyd-Smith reference and set up
+biblatex]. The RST is then given by one minus the probability that
+all \(N\) lineages become extinct, and conditioning on \(N\) gives
+\begin{equation}
+  \RST=1-\sum_{j=0}^{\infty}q^{j}p(N=j)=1-\remPGF(q)\incPGF(q),
+\end{equation}
+since \(\Nrem\) and \(\Ninc\) are independent so that \(N=\Nrem+\Ninc\) has PGF
+\(\remPGF(z)\incPGF(z)\).
+
+\paragraph{RAR.}
+A given infection lineage (founded by a single newly infected
+individual) contains no reported cases if and only if its founder is
+unreported (with probability \(1-\rho\)) and all of the founder's
+offspring give rise to lineages with no reported cases. Letting
+\(q_\rho\) be the
+probability that a lineage contains no reported cases, conditiong on
+first the founder's
+reporting status and then their number of offspring gives
+\begin{equation}
+  q_\rho=(1-\rho)\sum_{j=0}^{\infty}q_\rho^{j}\offPMF_j
+  =(1-\rho)\offPGF(q_\rho).
+\end{equation}
+This implicit equation for \(q_\rho\) can be seen to have a unique
+root in \([0,1]\) [CLAUDE: is
+  this true in general,
+  or just for Poisson/NB? If the latter, should specify (no need to
+explain)]. Now, the RAR is given by one minus the probability that
+all \(N\) lineages generated by future cases infected by the existing
+cases contain no reported cases, and similarly to the RST,
+conditioning on \(N\) gives
+\begin{equation}
+  \RAR=1-\remPGF(q_\rho)\incPGF(q_\rho).
+\end{equation}
+
+\subsubsection{Model-specific formulae: serial interval-based models}
+
+In each of the serial interval-based models, we have \(\Ninc=0\) by
+definition, so that \(\incPGF(z)=1\); model-specific forms of
+\(\remPGF\) are given below.
+
+\paragraph{Poisson model.}
+Using the Poisson model definition in the main text,
+\(N_\mathrm{rem}\) can be obtained
+by summing over future case counts due to cases with symptom onset on
+or before day \(T\):
+\begin{align}
+  \Nrem &\sim \PoissonDist{\Rbefore\Lrem},\\
+  \Lrem &=
+  \sum_{t=T+1}^{T+m_{\mathrm{ser}}}\sum_{s=1}^{t-T}\serPMF_{s}C_{t-s}=\sum_{a=1}^{m_{\mathrm{ser}}}
+  (1-\serCDF_{a-1})C_{T+1-a},
+\end{align}
+where \(\Lrem\) is the remaining infectiousness after day \(T\) of
+the existing cases, \(\serPMF_s\) is the serial interval PMF,
+\(\serCDF_a\) is the serial interval CDF, and \(m_{\mathrm{ser}}\) is
+the maximum serial interval. Therefore, we have
+\begin{equation}
+  \remPGF(z)=\exp(-\Rbefore\Lrem(1-z)).
+\end{equation}
+
+\paragraph{SSE model.}
+By an analogous argument to that used for the Poisson model, we have
+\begin{equation}
+  \Nrem \sim \NBDist{\Rbefore\Lrem}{k\Lrem},
+\end{equation}
+where \(\Lrem\) is as in the Poisson model. Therefore, we have
+\begin{equation}
+  \remPGF(z)=\left(1+\frac{\Rbefore}{k}(1-z)\right)^{-k\Lrem}.
+\end{equation}
+
+\paragraph{SSI model.}
+An analogous argument gives
+\begin{align}
+  \Nrem &\sim \PoissonDist{\Rbefore\Lrem},\\
+  \Lrem &= \sum_{a=1}^{m_{\mathrm{ser}}} (1-\serCDF_{a-1})Y_{T+1-a},
+\end{align}
+this quantity (and therefore the risk metrics) is defined conditional
+on the aggregate transmission
+potentials, \(Y_\tau\), for
+\(\tau\leq T\). Therefore, we have
+\begin{equation}
+  \remPGF(z)=\exp(-\Rbefore\Lrem(1-z)).
+\end{equation}
+
+\subsubsection{Model-specific formulae: SO models}
+
+In each of the SO models (written in the forms without the unobserved
+infection counts),
+the number of cases on day \(t\) is given by
+\begin{equation}
+  C_t \sim \PoissonDist{\sum_{s=1}^{m_{\mathrm{inc}}}
+  \incPMF_{s} \mu_{t-s}},
+\end{equation}
+where \(\mu_{\tau}\) is a conditional mean number of infections on day
+\(\tau\) (defined for the SSE-SO and SSI-SO models in
+  Section~\ref{sec:so-models}; for the Poisson-SO model,
+  \(\mu_{\tau}=R_{\tau}\lambda_{\tau}\), where the total
+infectiousness, \(\lambda_{\tau}\), is given in the main text) and
+\(\incPMF_s\) is the incubation period PMF. The
+number of incubating cases, \(\Ninc\), on day \(T\) can then be
+obtained by summing over
+future case counts due to cases infected on or before day \(T\):
+\begin{align}
+  \Ninc &\sim \PoissonDist{\Nincbar},\\
+  \Nincbar &=
+  \sum_{t=T+1}^{T+m_{\mathrm{inc}}}\sum_{s=1}^{t-T}\incPMF_{s}
+  \mu_{t-s} =\sum_{a=1}^{m_{\mathrm{inc}}}
+  (1-\incCDF_{a-1})\mu_{T+1-a},
+\end{align}
+where \(\Nincbar\) is the expected number of incubating cases and
+\(\incCDF_a\) is the incubation period CDF. Therefore, we have
+\(\incPGF(z)=\exp(-\Nincbar(1-z))\) in each of the SO models. We note
+that for the
+SSE-SO and SSI-SO models, \(\Nincbar\) and therefore the risk
+measures are defined
+conditional on the latent transmission potentials, \(Z_\tau\) and
+\(Y_\tau\), respectively, for \(\tau\leq T\).
+
+Below, we derive model-specific forms of \(\remPGF\).
+
+\paragraph{Poisson-SO model.}
+Using the original Poisson-SO model definition in the main text (with
+the infection counts), summing over future infection counts due to
+cases with symptom onset on or before day \(T\) gives
+\begin{align}
+  \Nrem &\sim \PoissonDist{\Rbefore\Lrem},\\
+  \Lrem &= \sum_{a=1}^{m_{\mathrm{tost}}} (1-\tostCDF_{a-1})C_{T+1-a},
+\end{align}
+where \(\tostCDF_a\) is the TOST CDF and \(m_{\mathrm{tost}}\) is the
+maximum TOST. Therefore, we have
+\begin{equation}
+  \remPGF(z)=\exp(-\Rbefore\Lrem(1-z)).
+\end{equation}
+
+\paragraph{SSE-SO model.}
+An analogous argument gives
+\begin{equation}
+  \Nrem \sim \NBDist{\Rbefore\Lrem}{k\Lrem},
+\end{equation}
+where \(\Lrem\) is as in the Poisson-SO model. Therefore, we have
+\begin{equation}
+  \remPGF(z)=\left(1+\frac{\Rbefore}{k}(1-z)\right)^{-k\Lrem}.
+\end{equation}
+
+\paragraph{SSI-SO model.}
+An analogous argument gives
+\begin{align}
+  \Nrem &\sim \PoissonDist{\Rbefore\Lrem},\\
+  \Lrem &= \sum_{a=1}^{m_{\mathrm{tost}}} (1-\tostCDF_{a-1})Y_{T+1-a},
+\end{align}
+conditional on the aggregate transmission potentials, \(Y_\tau\), for
+\(\tau\leq T\). Therefore, we have
+\begin{equation}
+  \remPGF(z)=\exp(-\Rbefore\Lrem(1-z)).
+\end{equation}
+
+\subsubsection{RAC and RAT in the SSD model}
+The RAC and RAT in the SSD model can be obtained directly from the
+model definition as one minus the probability that no cases occur in each of the
+\(m_{\mathrm{ser}}\) days after day \(T\):
+\begin{align}
+  \nonumber\RAC=\RAT
+  &=1-\prod_{\tau=T+1}^{T+m_{\mathrm{ser}}}\NBPMF{0}{\Rbefore
+  \sum_{s=\tau-T}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}{k}\\
+  &=1-\prod_{\tau=T+1}^{T+m_{\mathrm{ser}}}{\left(\frac{k}{k+\Rbefore
+  \sum_{s=\tau-T}^{m_{\mathrm{ser}}}\serPMF_s C_{\tau-s}}\right)}^{k},
+\end{align}
+where $\NBPMF{0}{\mu}{\kappa}$ is the PMF of a negative binomial
+distribution with mean \(\mu\) and dispersion \(\kappa\) evaluated at zero.
+
+Since the SSD model is not a branching process, the independence of
+lineages does not
+hold, so the arguments used to derive the RST and RAR in the other
+models do not apply.
+In principle, the RST and RAR could be estimated by simulation, but
+we do not implement this here.
+
+% ===========================================================================
+\clearpage
+\section*{Supplementary Figures}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S1.png}
+  \caption{\placeholder{Delay distributions.}}
+  \label{fig:delays}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S2.png}
+  \caption{\placeholder{Serial interval-based against SO superspreading
+  models, with estimated dispersion.}}
+  \label{fig:so-estimated-dispersion}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S3.png}
+  \caption{\placeholder{Posterior reproduction numbers with 80\%
+  reporting.}}
+  \label{fig:posterior-80-pc}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S4.png}
+  \caption{\placeholder{Serial interval-based against SO superspreading
+  models, with 60\% reporting.}}
+  \label{fig:so-60-pc}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S5.png}
+  \caption{\placeholder{Risk of sustained transmission.}}
+  \label{fig:rst}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S6.png}
+  \caption{\placeholder{Risks of additional cases and additional reported
+  cases, with 80\% reporting.}}
+  \label{fig:rar-80-pc}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figure_S7.png}
+  \caption{\placeholder{Poisson against superspreading models.}}
+  \label{fig:poisson-vs-superspreading}
+\end{figure}
+
+\end{document}
