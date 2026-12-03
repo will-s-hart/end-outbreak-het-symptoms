@@ -242,5 +242,7 @@ results/**/trace.nc
 *.out
 *.bbl
 *.blg
+*.bcf
+*.run.xml
 *.lof
 *.lot
