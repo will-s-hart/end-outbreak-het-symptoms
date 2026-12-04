@@ -32,6 +32,7 @@
 \newcommand{\incCDF}{F^{(\mathrm{inc})}}
 \newcommand{\tostCDF}{F^{(\mathrm{tost})}}
 \newcommand{\Rbefore}{R^{(\mathrm{before})}}
+\newcommand{\Rafter}{R^{(\mathrm{after})}}
 \newcommand{\Nrem}{N^{(\mathrm{rem})}}
 \newcommand{\Ninc}{N^{(\mathrm{inc})}}
 \newcommand{\Nincbar}{\bar N^{(\mathrm{inc})}}
@@ -49,9 +50,12 @@
 % Headings use the short forms as plain text, and equations the maths macros
 % (\RAC etc.)
 \DeclareAcronym{cdf}{short=CDF, long=cumulative distribution function}
-\DeclareAcronym{ert}{short=ERT, long=Ebola response team}
+\DeclareAcronym{ert}{short=ERT, long=Ebola Response Team}
+\DeclareAcronym{mcmc}{short=MCMC, long=Markov chain Monte Carlo}
+\DeclareAcronym{nuts}{short=NUTS, long=No-U-Turn Sampler}
 \DeclareAcronym{pgf}{short=PGF, long=probability generating function}
 \DeclareAcronym{pmf}{short=PMF, long=probability mass function}
+\DeclareAcronym{pdf}{short=PDF, long=probability density function}
 \DeclareAcronym{rac}{short=RAC, long=risk of additional cases}
 \DeclareAcronym{rar}{short=RAR, long=risk of additional reported cases}
 \DeclareAcronym{rat}{short=RAT, long=risk of additional transmission}
@@ -163,62 +167,130 @@ where \(\mu_t\) again gives the conditional expected number of new infections
 on day \(t\).
 
 % ---------------------------------------------------------------------------
-\subsection{Parameter inference}\label{sec:inference}
+\subsection{Transformation of unoberserved transmission
+potentials}\label{sec:transmission-potentials}
+Each of the SSI, SSE-SO and SSI-SO models involves a set of aggregate
+relative transmission potentials, \(Y_t\) or
+\(Z_t\), each of which is assumed a priori to follow a gamma
+distribution with some shape parameter, \(\alpha_t\), and rate
+parameter \(k\); here, we use $X_t$ to denote either $Y_t$ or $Z_t$.
+Since these were unobserved,
+their values needed to be inferred as part of the inference procedure.
+For the purpose of inference, we wrote these as
+\(X_t=F_{\alpha_t,k}^{-1}\left(u_t\right)\), where \(F_{\alpha_t,k}\) is the
+cumulative distribution function of the gamma distribution with shape
+\(\alpha_t\) and rate \(k\), and \(u_t\) is an a priori
+\(\mathrm{Uniform}[0,1]\) variable. We then sampled \(u_t\) in place
+of \(X_t\), which was
+found to improve the performance of the \ac{nuts} sampler.
 
-\paragraph{Transmission potentials.}
-\placeholder{Standard normal \(z_t\); positive shape \(\alpha_t\), rate
-\(k\).}
-\begin{equation}
-  F_{\alpha_t,k}^{-1}\left(\Phi(z_t)\right).
-\end{equation}
-
-\paragraph{General joint posterior.}
-\begin{equation}
-  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
-  =\pi(\boldsymbol{\theta})\prod_t\phi(z_t)
-  \prod_{t=1}^{T}p_t(C_t)\Prob{D_t\mid C_t},\qquad
-  \Prob{\boldsymbol{\theta},\mathbf{z},\mathbf{U}\mid\mathbf{D}}
-  =\frac{\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})}
-  {\Prob{\mathbf{D}}}.
-  \label{eq:joint}
-\end{equation}
+For the purpose of model comparison (see Section~\ref{sec:evidence} below), we
+further computed $z_t=\Phi^{-1}(u_t)$, where \(\Phi\) is the standard
+normal \ac{cdf}, which is a priori standard normal.
 
 % ---------------------------------------------------------------------------
-\subsection{Model evidence}
-\label{sec:evidence}
+\subsection{Model evidence calculation}\label{sec:evidence}
 
-\subsubsection{Evidence as a normalising constant}
-
-\begin{equation}
+In each fitted model, letting \(\boldsymbol{\theta}\) denote the log-transformed
+estimated model parameters (the natural logarithms of \(\Rbefore\),
+\(\Rafter\) and, in some analyses, \(k\)), \(\mathbf{z}\) the
+normal-transformed unobserved transmission potentials (where present; see
+Section~\ref{sec:transmission-potentials}), \(\mathbf{U}\) the
+unobserved case counts (in analyses with under-reporting), and
+\(\mathbf{D}\) the observed case counts (from day 1 to day \(T\),
+with the day-0 count always treated as a fixed initial value), the
+joint posterior distribution is of the form
+\begin{align}
+  \Prob{\boldsymbol{\theta},\mathbf{z},\mathbf{U}\mid\mathbf{D}}
+  &=\frac{\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})}
+  {\Prob{\mathbf{D}}},\\
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
+  &=\pi(\boldsymbol{\theta})\prod_t\phi(z_t)
+  \prod_{t=1}^{T}p_t(C_t)\Prob{D_t\mid C_t},
+\end{align}
+where \(\pi(\boldsymbol{\theta})\) is the prior on the log-transformed
+parameters (taken to be a product of independent normal
+densities), \(\phi(z_t)\) is the standard normal \ac{pdf},
+\(p_t(C_t)\) is a Poisson or negative binomial \ac{pmf} for the
+number of cases on day \(t\), \(C_t=D_t+U_t\) (where dependence on
+  \(\theta\), the latent transmission potentials and the case counts
+on previous days is suppressed), \(\Prob{D_t\mid C_t}\) is a binomial
+\ac{pmf} for the number of reported cases on day \(t\) given the
+total number of cases, and \(\Prob{\mathbf{D}}\) is the model
+evidence. The model evidence is the normalising constant of the joint posterior,
+and is therefore given by
+\begin{equation}\label{eq:evidence}
   \Prob{\mathbf{D}}
   =\sum_{\mathbf{U}}\int\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
   \,d\boldsymbol{\theta}\,d\mathbf{z}.
 \end{equation}
 
 \subsubsection{Bridge sampling}
-
-\paragraph{Bridge sampling identity.}
-\begin{equation}
+We estimated the model evidence using bridge
+sampling~\autocite{Meng1996,Gronau2017}[https://www.jstor.org/stable/24306112,https://doi.org/10.1016/j.jmp.2017.09.005],
+which is based on the identity
+\begin{equation}\label{eq:bridge-sampling}
   \Prob{\mathbf{D}}
   =\frac{\mathrm{E}_g[\tilde p(\mathbf{x})h(\mathbf{x})]}
-  {\mathrm{E}_{\mathrm{post}}[g(\mathbf{x})h(\mathbf{x})]}.
+  {\mathrm{E}_{\mathrm{post}}[g(\mathbf{x})h(\mathbf{x})]},
 \end{equation}
+where \(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z})\) under complete
+case reporting (we describe how unreported cases were handled in
+Section~\ref{sec:dequantisation} below), \(\tilde p(\mathbf{x})\) is
+the unnormalised posterior, \(g(\mathbf{x})\) is the \ac{pdf} of a specified
+\emph{proposal distribution}, \(h(\mathbf{x})\) is a specified
+\emph{bridge function}, and \(\mathrm{E}_g\) and
+\(\mathrm{E}_{\mathrm{post}}\) denote expectations under the proposal
+and posterior distributions, respectively. The model evidence can
+then be estimated by Monte Carlo integration of the numerator and denominator of
+equation~\eqref{eq:bridge-sampling} using samples from the proposal
+and posterior distributions, respectively.
 
-\paragraph{Iterative estimate.}
-\(\ell(\mathbf{x})=\tilde p(\mathbf{x})/g(\mathbf{x})\).
-\begin{equation}
-  \hat p^{(n+1)}=\frac{\displaystyle\frac{1}{N_2}\sum_{j=1}^{N_2}
+As discussed by~\autocite{Gronau2017}, the proposal distribution
+should be chosen to overlap with the posterior distribution as much
+as possible (with a normalised density, \(g(\mathbf{x})\), that can
+be evaluated). Given independent samples,
+\(\mathbf{x}_1,\ldots,\mathbf{x}_{N_1}\), from the posterior distribution and
+\(\tilde{\mathbf{x}}_1,\ldots,\tilde{\mathbf{x}}_{N_2}\), from the proposal
+distribution, an optimal bridge function, \(h(\mathbf{x})\), can be
+derived that minimises the asymptotic variance of the model evidence
+estimate~\autocite{Meng1996,Gronau2017}; this optimal bridge function
+depends on the unknown model evidence, leading to an iterative scheme
+for estimating the model evidence~\autocite{Gronau2017}:
+\begin{align}
+  \label{eq:bridge-iteration}\hat
+  p^{(n+1)}&=\frac{\displaystyle\frac{1}{N_2}\sum_{j=1}^{N_2}
     \frac{\ell(\tilde{\mathbf{x}}_j)}{s_1\ell(\tilde{\mathbf{x}}_j)
   +s_2\hat p^{(n)}}}
   {\displaystyle\frac{1}{N_1}\sum_{i=1}^{N_1}
-  \frac{1}{s_1\ell(\mathbf{x}_i)+s_2\hat p^{(n)}}},\qquad
-  s_1=\frac{N_1^{(\mathrm{eff})}}{N_1^{(\mathrm{eff})}+N_2},\quad
-  s_2=\frac{N_2}{N_1^{(\mathrm{eff})}+N_2}.
-\end{equation}
+  \frac{1}{s_1\ell(\mathbf{x}_i)+s_2\hat p^{(n)}}},\\
+  \ell(\mathbf{x})&=\tilde p(\mathbf{x})/g(\mathbf{x}),\\
+  s_1&=\frac{N_1}{N_1+N_2},\quad
+  s_2=\frac{N_2}{N_1+N_2}.
+\end{align}
 
-\paragraph{Proposal and standard error.}
-\placeholder{Multivariate normal proposal fitted to first half of each
-chain; \(N_1^{(\mathrm{eff})}\); standard error of \(\log\hat p\).}
+Here, we used a multivariate normal proposal distribution, with mean
+and covariance matrix chosen to match the first half of each
+\ac{mcmc} chain (after discarding the initial tuning iterations and
+thinning); we note that the use of normal prior distributions on the
+log-transformed parameters and the normal-transformed unobserved
+transmission potentials helped to ensure a good overlap between the
+posterior and proposal distributions. We then used the second half of
+each \ac{mcmc} chain as the posterior samples in the bridge estimate
+(giving \(N_1=8,000\) across the four independent chains used for
+each model fit), and drew \(N_2=XX\) samples from the proposal
+dustribution. Equation~\eqref{eq:bridge-iteration} was then used to
+estimate the model evidence, except that we
+replaced the weights \(s_1\) and \(s_2\) with
+\begin{equation}
+  s_1=\frac{N_1^{(\mathrm{eff})}}{N_1^{(\mathrm{eff})}+N_2},\quad
+  s_2=\frac{N_2}{N_1^{(\mathrm{eff})}+N_2},
+\end{equation}
+where \(N_1^{(\mathrm{eff})}\) is the effective sample size of the
+posterior samples
+(calculated using the ArviZ Python
+library~\autocite{Martin2026}[https://doi.org/10.21105/joss.09889])
+to account for the autocorrelation in the \ac{mcmc} chains.
 
 \subsubsection{Unreported counts}\label{sec:dequantisation}
 
@@ -237,7 +309,8 @@ chain; \(N_1^{(\mathrm{eff})}\); standard error of \(\log\hat p\).}
 \paragraph{Preserving the evidence and posterior samples.}
 \begin{equation}
   \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})
-  =\tilde p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
+  =\tilde
+  p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
   \prod_{t=1}^{T}\frac{\phi(y_t)}{p_t^{(\mathrm{ref})}\left(U_t(y_t)\right)},
 \end{equation}
 \begin{equation}
@@ -267,13 +340,15 @@ and \ac{rar} -- assuming that \(R_t\) reverts to its pre-\ac{ert} value,
 In each of the models other than the SSD model (which is treated
 separately below), we let \(\Nrem\) be the number of transmissions
 after day \(T\) by existing cases (those with symptom onset on or before
-day \(T\), reported or unreported), and, in the \ac{so} models, \(\Ninc\) be the
+day \(T\), reported or unreported), and, in the \ac{so} models,
+\(\Ninc\) be the
 number of individuals infected on or before day \(T\) with symptom
 onset after day \(T\); here, for convenience, we define \(\Ninc=0\)
 in the serial interval-based models so that the formulae below apply
 to all the models. We define \(\remPGF\) and \(\incPGF\) to be
 the \acp{pgf} of \(\Nrem\) and
-\(\Ninc\), respectively. We also let \(N=\Nrem+\Ninc\) be the total number of
+\(\Ninc\), respectively. We also let \(N=\Nrem+\Ninc\) be the
+total number of
 future cases (those with symptom onset after day \(T\)) infected directly by
 existing cases.
 
@@ -285,15 +360,20 @@ with mean \(\mu\) and dispersion \(\kappa\):
   G_{\text{NB}}(z;\mu,\kappa) &=
   \left(1+\frac{\mu}{\kappa}(1-z)\right)^{-\kappa}.
 \end{align}
-Since future cases transmit only after day \(T\), when \(R_t=\Rbefore\), their
+Since future cases transmit only after day \(T\), when
+\(R_t=\Rbefore\), their
 numbers of offspring are independent of each other and of \(N\). In the
 Poisson and Poisson-SO models, each future case's number of offspring is
-Poisson distributed with mean \(\Rbefore\). In the SSE, SSI, SSE-SO and SSI-SO
+Poisson distributed with mean \(\Rbefore\). In the SSE, SSI,
+SSE-SO and SSI-SO
 models, it is negative binomially distributed with mean \(\Rbefore\) and
-dispersion \(k\), arising in the SSE and SSE-SO models as the sum of the case's
+dispersion \(k\), arising in the SSE and SSE-SO models as the sum
+of the case's
 independent negative binomial contributions on each day, and in the SSI and
-SSI-SO models as a Poisson-gamma mixture (a Poisson distribution whose mean is
-\(\Rbefore\) multiplied by the case's relative transmission potential, which is
+SSI-SO models as a Poisson-gamma mixture (a Poisson distribution
+  whose mean is
+  \(\Rbefore\) multiplied by the case's relative transmission
+  potential, which is
 \(\GammaDist{k}{k}\) distributed). The offspring \acp{pgf} are therefore
 \begin{equation}
   \offPGF(z)=
@@ -312,7 +392,8 @@ As shown in the main text, the \ac{rac} and \ac{rat} are given by
   \RAC&=1-\Prob{\Nrem=0}\Prob{\Ninc=0},\\
   \RAT&=1-\Prob{\Nrem=0}\incPGF\left(\offPMF_0\right),
 \end{align}
-where \(\offPMF_j\) is the probability that a future case has \(j\) offspring,
+where \(\offPMF_j\) is the probability that a future case has
+\(j\) offspring,
 so that \(\offPMF_0=\offPGF(0)\). We write these as
 \begin{align}
   \RAC&=1-\remPGF(0)\incPGF(0),\\
@@ -320,7 +401,8 @@ so that \(\offPMF_0=\offPGF(0)\). We write these as
 \end{align}
 so that specifying \(\remPGF\) and \(\incPGF\) under each model
 (alongside the offspring \acp{pgf} given above) is sufficient
-to calculate the \ac{rac} and \ac{rat} (as well as the \ac{rst} and \ac{rar}, as
+to calculate the \ac{rac} and \ac{rat} (as well as the \ac{rst} and
+  \ac{rar}, as
 shown below).
 
 \paragraph{RST.}
@@ -329,7 +411,8 @@ lineage, comprising that case and its descendants. These lineages are
 independent, and each eventually becomes extinct with probability \(q\),
 where \(q\) is the smallest root in \([0,1]\) of
 \(q=\offPGF(q)\)~\autocite{LloydSmith2005} (with \(q=1\) if and only if
-\(\Rbefore\leq1\)). The \ac{rst} is then given by one minus the probability that
+\(\Rbefore\leq1\)). The \ac{rst} is then given by one minus the
+probability that
 all \(N\) lineages become extinct, and conditioning on \(N\) gives
 \begin{equation}
   \RST=1-\sum_{j=0}^{\infty}q^{j}\Prob{N=j}=1-\remPGF(q)\incPGF(q),
@@ -338,8 +421,10 @@ since \(\Nrem\) and \(\Ninc\) are independent, so that \(N=\Nrem+\Ninc\) has
 \ac{pgf} \(\remPGF(z)\incPGF(z)\).
 
 \paragraph{RAR.}
-A lineage contains no reported cases if and only if its founder is unreported
-(with probability \(1-\rho\)) and all of the founder's offspring found lineages
+A lineage contains no reported cases if and only if its founder
+is unreported
+(with probability \(1-\rho\)) and all of the founder's offspring
+found lineages
 with no reported cases. Letting
 \(q_\rho\) be the
 probability that a lineage contains no reported cases, conditioning on
@@ -377,7 +462,8 @@ on days after \(T\):
 where \(\Lrem\) is the remaining infectiousness after day \(T\) of
 the existing cases, \(\serPMF_s\) is the serial interval \ac{pmf},
 \(\serCDF_a=\sum_{s=1}^{a}\serPMF_s\) is the serial interval \ac{cdf}, and
-\(m_{\mathrm{ser}}\) is the maximum possible serial interval. Therefore, we have
+\(m_{\mathrm{ser}}\) is the maximum possible serial interval.
+Therefore, we have
 \begin{equation}
   \remPGF(z)=G_{\text{Poisson}}(z;\Rbefore\Lrem)=\exp(-\Rbefore\Lrem(1-z)).
 \end{equation}
@@ -417,10 +503,11 @@ the number of cases on day \(t\) is given by
 \end{equation}
 where \(\mu_{\tau}\) is a conditional mean number of infections on day
 \(\tau\) (defined for the SSE-SO and SSI-SO models in
-Section~\ref{sec:so-models}; for the Poisson-SO model,
-\(\mu_{\tau}=R_{\tau}\lambda_{\tau}\), where the total infectiousness,
+  Section~\ref{sec:so-models}; for the Poisson-SO model,
+  \(\mu_{\tau}=R_{\tau}\lambda_{\tau}\), where the total infectiousness,
 \(\lambda_{\tau}\), is given in the main text) and \(\incPMF_s\) is the
-incubation period \ac{pmf}. Conditional on the symptom onsets up to day \(T\)
+incubation period \ac{pmf}. Conditional on the symptom onsets up
+to day \(T\)
 (and, in the SSE-SO and SSI-SO models, the aggregate relative transmission
 potentials, \(Z_\tau\) and \(Y_\tau\), respectively, for \(\tau\leq T\)),
 Poisson splitting gives that the numbers of individuals
@@ -434,15 +521,18 @@ cases, \(\Ninc\):
   \mu_{t-s} =\sum_{a=1}^{m_{\mathrm{inc}}}
   (1-\incCDF_{a-1})\mu_{T+1-a},
 \end{align}
-where \(\Nincbar\) is the conditional expected number of incubating cases and
+where \(\Nincbar\) is the conditional expected number of
+incubating cases and
 \(\incCDF_a=\sum_{s=1}^{a}\incPMF_s\) is the incubation period \ac{cdf}.
 Therefore, in each of the \ac{so} models, we have
 \begin{equation}
   \incPGF(z)=G_{\text{Poisson}}(z;\Nincbar)=\exp(-\Nincbar(1-z)).
 \end{equation}
 \(\Ninc\) is also independent of \(\Nrem\), since existing cases'
-transmissions after day \(T\) depend on earlier transmissions only through the
-quantities conditioned on. In the SSE-SO and SSI-SO models, \(\Nincbar\), and
+transmissions after day \(T\) depend on earlier transmissions
+only through the
+quantities conditioned on. In the SSE-SO and SSI-SO models,
+\(\Nincbar\), and
 therefore the risk metrics, are conditional on \(Z_\tau\) and \(Y_\tau\),
 respectively, for \(\tau\leq T\).
 
@@ -450,7 +540,8 @@ Below, we derive model-specific forms of \(\remPGF\).
 
 \paragraph{Poisson-SO model.}
 Using the original Poisson-SO model definition in the main text (with the
-infection counts), summing the contributions of existing cases to the infection
+infection counts), summing the contributions of existing cases to
+the infection
 counts on days after \(T\) gives
 \begin{align}
   \Nrem &\sim \PoissonDist{\Rbefore\Lrem},\\
@@ -490,7 +581,8 @@ Therefore, we have
 The \ac{rac} and \ac{rat} in the SSD model can be obtained directly from the
 model definition as one minus the probability that no cases occur on any of
 the \(m_{\mathrm{ser}}\) days after day \(T\). Given no cases on days
-\(T+1,\ldots,\tau-1\), only existing cases contribute to \(\lambda_\tau\), so
+\(T+1,\ldots,\tau-1\), only existing cases contribute to
+\(\lambda_\tau\), so
 \begin{align}
   \nonumber\RAC=\RAT
   &=1-\prod_{\tau=T+1}^{T+m_{\mathrm{ser}}}\NBPMF{0}{\Rbefore
@@ -503,7 +595,8 @@ distribution with mean \(\mu\) and dispersion \(\kappa\) evaluated at zero.
 
 Since the SSD model is not a branching process, the arguments used to derive
 the \ac{rst} and \ac{rar} in the other models do not apply. The \ac{rst} and
-\ac{rar} could in principle be estimated by simulation, but we did not do so.
+\ac{rar} could in principle be estimated by simulation, but we
+did not do so.
 
 % ===========================================================================
 \clearpage
@@ -562,6 +655,8 @@ the \ac{rst} and \ac{rar} in the other models do not apply. The \ac{rst} and
   \label{fig:poisson-vs-superspreading}
 \end{figure}
 
+% Flush the figures first, so the references come after them
+\clearpage
 \printbibliography[title={Supplementary References}]
 
 \end{document}
