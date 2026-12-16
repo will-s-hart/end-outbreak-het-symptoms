@@ -1,5 +1,6 @@
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{bbm}
 \usepackage{geometry}
 \usepackage{graphicx}
 \usepackage{xcolor}
@@ -167,39 +168,52 @@ where \(\mu_t\) again gives the conditional expected number of new infections
 on day \(t\).
 
 % ---------------------------------------------------------------------------
-\subsection{Transformation of unoberserved transmission
+\subsection{Reparameterisation of the transmission
 potentials}\label{sec:transmission-potentials}
-Each of the SSI, SSE-SO and SSI-SO models involves a set of aggregate
-relative transmission potentials, \(Y_t\) or
-\(Z_t\), each of which is assumed a priori to follow a gamma
-distribution with some shape parameter, \(\alpha_t\), and rate
-parameter \(k\); here, we use $X_t$ to denote either $Y_t$ or $Z_t$.
-Since these were unobserved,
-their values needed to be inferred as part of the inference procedure.
-For the purpose of inference, we wrote these as
-\(X_t=F_{\alpha_t,k}^{-1}\left(u_t\right)\), where \(F_{\alpha_t,k}\) is the
-cumulative distribution function of the gamma distribution with shape
-\(\alpha_t\) and rate \(k\), and \(u_t\) is an a priori
-\(\mathrm{Uniform}[0,1]\) variable. We then sampled \(u_t\) in place
-of \(X_t\), which was
-found to improve the performance of the \ac{nuts} sampler.
+The SSI and SSI-SO models involve aggregate relative transmission
+potentials, \(Y_t\), and the SSE-SO model involves aggregate relative
+transmission potentials, \(Z_t\), with
+\begin{equation}
+  Y_t\sim\GammaDist{kC_t}{k},\qquad Z_t\sim\GammaDist{k\lambda_t}{k}
+\end{equation}
+(see the main text and Section~\ref{sec:so-models}). Since these were
+unobserved, we inferred
+them alongside the model parameters. For this purpose, we wrote
+\begin{equation}
+  Y_t=F_{kC_t,k}^{-1}\left(u_t\right)\quad\text{or}\quad
+  Z_t=F_{k\lambda_t,k}^{-1}\left(u_t\right),
+\end{equation}
+where \(F_{\alpha,k}\) is the \ac{cdf} of the gamma distribution with
+shape \(\alpha\) and rate \(k\) (with \(Y_t=0\) or \(Z_t=0\) when the
+shape is zero), and each \(u_t\) is a priori independently
+\(\mathrm{Uniform}(0,1)\) distributed. We then sampled \(u_t\) in place
+of \(Y_t\) or \(Z_t\), which we found to improve the performance of
+\ac{nuts}~\autocite{Hoffman2014}. Under complete reporting, whether
+the shape on each day is positive is determined by the observed case
+counts, so we only included \(u_t\) for days \(t=0,\ldots,T\) with
+positive shape. In analyses with under-reporting, unreported cases
+could make the shape positive on any day, so we included \(u_t\) for
+every day \(t=0,\ldots,T\).
 
-For the purpose of model comparison (see Section~\ref{sec:evidence} below), we
-further computed $z_t=\Phi^{-1}(u_t)$, where \(\Phi\) is the standard
-normal \ac{cdf}, which is a priori standard normal.
+For model comparison (Section~\ref{sec:evidence}), we further
+transformed each \(u_t\) to \(z_t=\Phi^{-1}(u_t)\), where \(\Phi\) is
+the standard normal \ac{cdf}, so that \(z_t\) is a priori standard
+normal.
 
 % ---------------------------------------------------------------------------
 \subsection{Model evidence calculation}\label{sec:evidence}
 
-In each fitted model, letting \(\boldsymbol{\theta}\) denote the log-transformed
-estimated model parameters (the natural logarithms of \(\Rbefore\),
-\(\Rafter\) and, in some analyses, \(k\)), \(\mathbf{z}\) the
-normal-transformed unobserved transmission potentials (where present; see
+In each model fit used for model comparison (to the data up to the
+day of \ac{ert} departure, \(T\)), letting \(\boldsymbol{\theta}\)
+denote the log-transformed estimated model parameters (the natural
+logarithms of \(\Rbefore\), \(\Rafter\) and, when estimated, \(k\)),
+\(\mathbf{z}\) the normal-transformed transmission potentials,
+\(z_t\) (where present; see
 Section~\ref{sec:transmission-potentials}), \(\mathbf{U}\) the
-unobserved case counts (in analyses with under-reporting), and
-\(\mathbf{D}\) the observed case counts (from day 1 to day \(T\),
-with the day-0 count always treated as a fixed initial value), the
-joint posterior distribution is of the form
+unreported case counts, \(U_t\) (in analyses with under-reporting), and
+\(\mathbf{D}\) the reported case counts, \(D_t\) (from day 1 to day
+\(T\), with the day-0 count always treated as a fixed initial value),
+the joint posterior distribution is of the form
 \begin{align}
   \Prob{\boldsymbol{\theta},\mathbf{z},\mathbf{U}\mid\mathbf{D}}
   &=\frac{\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})}
@@ -208,55 +222,69 @@ joint posterior distribution is of the form
   &=\pi(\boldsymbol{\theta})\prod_t\phi(z_t)
   \prod_{t=1}^{T}p_t(C_t)\Prob{D_t\mid C_t},
 \end{align}
-where \(\pi(\boldsymbol{\theta})\) is the prior on the log-transformed
-parameters (taken to be a product of independent normal
-densities), \(\phi(z_t)\) is the standard normal \ac{pdf},
-\(p_t(C_t)\) is a Poisson or negative binomial \ac{pmf} for the
-number of cases on day \(t\), \(C_t=D_t+U_t\) (where dependence on
-  \(\theta\), the latent transmission potentials and the case counts
-on previous days is suppressed), \(\Prob{D_t\mid C_t}\) is a binomial
-\ac{pmf} for the number of reported cases on day \(t\) given the
-total number of cases, and \(\Prob{\mathbf{D}}\) is the model
-evidence. The model evidence is the normalising constant of the joint posterior,
-and is therefore given by
+where \(\pi(\boldsymbol{\theta})\) is the prior density of the
+log-transformed parameters (a product of independent normal densities,
+corresponding to the lognormal priors on the untransformed parameters),
+\(\phi\) is the standard normal \ac{pdf} (with the first product taken
+over the days for which \(z_t\) is defined), \(p_t(C_t)\) is a Poisson
+or negative binomial \ac{pmf} for the number of cases on day \(t\),
+\(C_t=D_t+U_t\) (where dependence on \(\boldsymbol{\theta}\), the
+  transmission potentials and the case counts on previous days is
+suppressed), \(\Prob{D_t\mid C_t}\) is a binomial \ac{pmf} for the
+number of reported cases on day \(t\) given the total number of cases
+(equal to one under complete reporting, when \(U_t=0\)), and
+\(\Prob{\mathbf{D}}\) is the model evidence (written
+  \(\Prob{\mathbf{D}\mid M}\) in the main text, where \(M\) denotes the
+model). The model evidence is the normalising constant of the joint
+posterior, and is therefore given by
 \begin{equation}\label{eq:evidence}
   \Prob{\mathbf{D}}
   =\sum_{\mathbf{U}}\int\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})
   \,d\boldsymbol{\theta}\,d\mathbf{z}.
 \end{equation}
+Since \(\pi(\boldsymbol{\theta})\) and \(\phi(z_t)\) are the prior
+densities of the transformed variables, transforming the parameters and
+transmission potentials in this way does not change the model evidence.
 
 \subsubsection{Bridge sampling}
 We estimated the model evidence using bridge
-sampling~\autocite{Meng1996,Gronau2017}[https://www.jstor.org/stable/24306112,https://doi.org/10.1016/j.jmp.2017.09.005],
-which is based on the identity
+sampling~\autocite{Meng1996,Gronau2017}, which is based on the identity
 \begin{equation}\label{eq:bridge-sampling}
   \Prob{\mathbf{D}}
   =\frac{\mathrm{E}_g[\tilde p(\mathbf{x})h(\mathbf{x})]}
   {\mathrm{E}_{\mathrm{post}}[g(\mathbf{x})h(\mathbf{x})]},
 \end{equation}
 where \(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z})\) under complete
-case reporting (we describe how unreported cases were handled in
+reporting (we describe how unreported cases were handled in
 Section~\ref{sec:dequantisation} below), \(\tilde p(\mathbf{x})\) is
-the unnormalised posterior, \(g(\mathbf{x})\) is the \ac{pdf} of a specified
-\emph{proposal distribution}, \(h(\mathbf{x})\) is a specified
-\emph{bridge function}, and \(\mathrm{E}_g\) and
+the unnormalised posterior density, \(g(\mathbf{x})\) is the \ac{pdf}
+of a specified \emph{proposal distribution}, \(h(\mathbf{x})\) is a
+specified \emph{bridge function} (for which both expectations are
+finite and nonzero), and \(\mathrm{E}_g\) and
 \(\mathrm{E}_{\mathrm{post}}\) denote expectations under the proposal
 and posterior distributions, respectively. The model evidence can
-then be estimated by Monte Carlo integration of the numerator and denominator of
-equation~\eqref{eq:bridge-sampling} using samples from the proposal
-and posterior distributions, respectively.
+then be estimated by replacing the expectations in the numerator and
+denominator of equation~\eqref{eq:bridge-sampling} with Monte Carlo
+averages over samples from the proposal and posterior distributions,
+respectively.
 
-As discussed by~\autocite{Gronau2017}, the proposal distribution
-should be chosen to overlap with the posterior distribution as much
-as possible (with a normalised density, \(g(\mathbf{x})\), that can
-be evaluated). Given independent samples,
+As discussed by Gronau et al.~\autocite{Gronau2017}, the proposal
+distribution should be chosen to overlap with the posterior
+distribution as much as possible, and to have a normalised density,
+\(g(\mathbf{x})\), that can be evaluated. Given independent samples,
 \(\mathbf{x}_1,\ldots,\mathbf{x}_{N_1}\), from the posterior distribution and
 \(\tilde{\mathbf{x}}_1,\ldots,\tilde{\mathbf{x}}_{N_2}\), from the proposal
-distribution, an optimal bridge function, \(h(\mathbf{x})\), can be
-derived that minimises the asymptotic variance of the model evidence
-estimate~\autocite{Meng1996,Gronau2017}; this optimal bridge function
-depends on the unknown model evidence, leading to an iterative scheme
-for estimating the model evidence~\autocite{Gronau2017}:
+distribution, the bridge function that minimises the asymptotic
+relative mean squared error of the model evidence
+estimate is~\autocite{Meng1996,Gronau2017}
+\begin{equation}
+  h(\mathbf{x})\propto\frac{1}{s_1\tilde p(\mathbf{x})
+  +s_2\Prob{\mathbf{D}}g(\mathbf{x})},
+\end{equation}
+with weights \(s_1\) and \(s_2\) given below. This optimal bridge
+function depends on the unknown model evidence, leading to an
+iterative scheme for estimating the model
+evidence~\autocite{Meng1996,Gronau2017}:
 \begin{align}
   \label{eq:bridge-iteration}\hat
   p^{(n+1)}&=\frac{\displaystyle\frac{1}{N_2}\sum_{j=1}^{N_2}
@@ -270,65 +298,120 @@ for estimating the model evidence~\autocite{Gronau2017}:
 \end{align}
 
 Here, we used a multivariate normal proposal distribution, with mean
-and covariance matrix chosen to match the first half of each
-\ac{mcmc} chain (after discarding the initial tuning iterations and
-thinning); we note that the use of normal prior distributions on the
-log-transformed parameters and the normal-transformed unobserved
-transmission potentials helped to ensure a good overlap between the
-posterior and proposal distributions. We then used the second half of
-each \ac{mcmc} chain as the posterior samples in the bridge estimate
-(giving \(N_1=8,000\) across the four independent chains used for
-each model fit), and drew \(N_2=XX\) samples from the proposal
-dustribution. Equation~\eqref{eq:bridge-iteration} was then used to
-estimate the model evidence, except that we
-replaced the weights \(s_1\) and \(s_2\) with
+vector and covariance matrix estimated from the first halves of the
+\ac{mcmc} chains (pooled across chains, after the tuning iterations
+had been discarded and the chains thinned). Working with the
+log-transformed parameters and the normal-transformed transmission
+potentials, which are unbounded and have normal prior distributions,
+was intended to make the posterior distribution close to multivariate
+normal, and therefore to ensure good overlap between the posterior and
+proposal distributions. As recommended by Gronau et
+al.~\autocite{Gronau2017}, we then used the remaining samples, from the
+second half of each chain, as the posterior samples in the bridge
+estimate (giving \(N_1=8{,}000\) across the four chains used for each
+model fit), and drew \(N_2=100{,}000\) samples from the proposal
+distribution. To account for autocorrelation in the \ac{mcmc} chains,
+we replaced the weights \(s_1\) and \(s_2\) with
 \begin{equation}
   s_1=\frac{N_1^{(\mathrm{eff})}}{N_1^{(\mathrm{eff})}+N_2},\quad
   s_2=\frac{N_2}{N_1^{(\mathrm{eff})}+N_2},
 \end{equation}
-where \(N_1^{(\mathrm{eff})}\) is the effective sample size of the
-posterior samples
-(calculated using the ArviZ Python
-library~\autocite{Martin2026}[https://doi.org/10.21105/joss.09889])
-to account for the autocorrelation in the \ac{mcmc} chains.
+where \(N_1^{(\mathrm{eff})}\) is the median, across the components of
+\((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\) that were not constant
+across the posterior samples, of the effective sample size of each
+component (calculated using the ArviZ Python
+library~\autocite{Martin2026}). We then iterated
+equation~\eqref{eq:bridge-iteration} on the log scale, starting from
+the median of \(\ell(\mathbf{x}_i)\) over the posterior samples, until
+successive estimates of \(\log\hat p\) differed by less than
+\(10^{-10}\).
 
 \subsubsection{Unreported counts}\label{sec:dequantisation}
 
-\paragraph{Mapping a count to a continuous variable.}
-\begin{equation}
-  y_t=\Phi^{-1}\left(F_t^{(\mathrm{ref})}(U_t-1)
-  +V_t\,p_t^{(\mathrm{ref})}(U_t)\right),\qquad
-  V_t\sim\mathrm{Uniform}[0,1),
-  \label{eq:count-dequantisation}
-\end{equation}
-\begin{equation}
-  A_t(u)=\left\{y_t:
-  F_t^{(\mathrm{ref})}(u-1)\leq\Phi(y_t)<F_t^{(\mathrm{ref})}(u)\right\}.
-\end{equation}
+We extended the bridge sampling method to handle discrete unreported
+case counts, \(U_t\), using a dequantisation approach in which each
+count is mapped to a continuous variable with an approximately normal
+marginal posterior distribution. This then allowed bridge sampling to
+proceed as described above, with a multivariate normal proposal
+distribution for the transformed parameters, transmission potentials
+and dequantised unreported counts.
 
-\paragraph{Preserving the evidence and posterior samples.}
+Specifically, for each day \(t>1\), we defined
+\begin{align}
+  \label{eq:count-dequantisation}w_t&=\Phi^{-1}\left(F_t^{(\mathrm{ref})}(U_t-1)
+  +v_t\,p_t^{(\mathrm{ref})}(U_t)\right),\\
+  v_t&\sim\mathrm{Uniform}[0,1],
+\end{align}
+where \(p_t^{(\mathrm{ref})}\) is a chosen reference \ac{pmf} (see
+below) and \(F_t^{(\mathrm{ref})}\) is the corresponding \ac{cdf}.
+Given \(U_t\), \(w_t\) then follows a truncated standard normal
+distribution with density
+\begin{align}
+  \frac{\phi(w_t)}{p_t^{(\mathrm{ref})}}\mathbbm{1}_{A_t(U_t)}(w_t),
+\end{align}
+where we define the intervals
 \begin{equation}
-  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})
+  A_t(j)=\left[\Phi^{-1}(F_t^{(\mathrm{ref})}(j-1)),
+  \Phi^{-1}(F_t^{(\mathrm{ref})}(j))\right),
+\end{equation}
+and \(\mathbbm{1}_{A_t(j)}\) is the indicator function for \(A_t(j)\).
+The intervals \(A_t(j)\), \(j=1,2,\ldots\), partition the real line.
+In particular, as a result, any real \(w_t\) can be uniquely mapped
+back to a corresponding \(U_t\).
+
+By the law of total probability, the marginal posterior distribution
+of \(w_t\) is then
+\begin{equation}
+  \sum_{j=0}^{\infty}p_t^{(\mathrm{post})}(j)\frac{\phi(w_t)}{p_t^{(\mathrm{ref})}(j)}\mathbbm{1}_{A_t(j)}(w_t)=\phi(w_t)\sum_{j=0}^{\infty}\frac{p_t^{(\mathrm{post})}(j)}{p_t^{(\mathrm{ref})}(j)}\mathbbm{1}_{A_t(j)}(w_t),
+\end{equation}
+where \(p_t^{(\mathrm{post})}(j)\) is the marginal posterior \ac{pmf}
+of \(U_t\). Therefore, if \(p_t^{(\mathrm{ref})}\) is close to
+\(p_t^{(\mathrm{post})}\), the marginal posterior of \(w_t\) will be
+approximately standard normal. We therefore chose
+\(p_t^{(\mathrm{ref})}\) as a mixture,
+\begin{equation}
+  p_t^{(\mathrm{ref})}=(1-\varepsilon)\,p_t^{(\mathrm{emp})}
+  +\varepsilon\,p_t^{(\mathrm{geom})},
+\end{equation}
+where \(p_t^{(\mathrm{emp})}\) is the empirical marginal posterior of
+\(U_t\) calculated from the first half of each \ac{mcmc} chain,
+\(p_t^{(\mathrm{geom})}\) is a geometric \ac{pmf} with mean equal to
+one plus the empirical posterior mean of \(U_t\), and we took
+\(\varepsilon=10^{-3}\). This choice ensures that
+\(p_t^{(\mathrm{ref})}(j)>0\) for all \(j\).
+
+Now, in terms of the transformed variables, the unnormalised
+posterior density is given by
+\begin{equation}
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})
   =\tilde
-  p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
-  \prod_{t=1}^{T}\frac{\phi(y_t)}{p_t^{(\mathrm{ref})}\left(U_t(y_t)\right)},
+  p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{w})\right)
+  \prod_{t=1}^{T}\frac{\phi(w_t)}{p_t^{(\mathrm{ref})}\left(U_t(w_t)\right)},
 \end{equation}
+where \(\mathbf{U}(\mathbf{w})\) is the vector of unreported counts
+corresponding to dequantised values \(\mathbf{w}\). We note that
 \begin{equation}
-  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\,d\mathbf{y}
-  =\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}).
+  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})\,d\mathbf{w}
+  =\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}),
 \end{equation}
+which follows from partitioning the integral over each \(w_t\) into a
+sum of integrals over each \(A_t(j)\), so that the integral of
+\(p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})\) over
+\((\boldsymbol{\theta},\mathbf{z},\mathbf{w})\) indeed gives the original
+model evidence, \(\Prob{\mathbf{D}}\).
 
-\paragraph{Posterior marginals.}
-\begin{equation}
-  \phi(y_t)\,\frac{p_t^{(\mathrm{post})}(u)}{p_t^{(\mathrm{ref})}(u)}
-  \qquad\text{for }y_t\in A_t(u).
-\end{equation}
-
-\paragraph{Reference PMFs.}
-\begin{equation}
-  p_t^{(\mathrm{ref})}=(1-\epsilon)\,p_t^{(\mathrm{emp})}
-  +\epsilon\,p_t^{(\mathrm{geom})},\qquad\epsilon=10^{-3}.
-\end{equation}
+Posterior samples of \(\mathbf{w}\) for each \ac{mcmc} iteration
+were obtained by applying equation~\eqref{eq:count-dequantisation} to
+the corresponding \(\mathbf{U}\) values and independently drawn
+uniform samples, \(v_t\). Bridge sampling could then be applied as described in
+Section~\ref{sec:evidence}, with
+\(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z},\mathbf{w})\), except
+that the effective sample size, \(N_1^{(\mathrm{eff})}\), used to
+calculate the weights in the bridge sampling iteration was computed
+before the dequantisation, using the posterior samples of
+\((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\). This prevented the
+additional randomness added by the indepedent uniform samples from
+inflating the effective sample size.
 
 % ---------------------------------------------------------------------------
 \subsection{End-of-outbreak risk measures}\label{sec:risks}

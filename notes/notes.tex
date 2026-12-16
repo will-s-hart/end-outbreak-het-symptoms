@@ -154,7 +154,7 @@ independent negative binomial variables with a common probability
 parameter, here \(k/(k+R)\), sum to a negative binomial variable whose mean
 and dispersion are the sums of theirs. A count with mean \(R\lambda\) and
 dispersion \(k\lambda\) is therefore the sum of independent contributions
-with mean \(Rw\) and dispersion \(kw\) from each case's share \(w\) of
+with mean \(R\omega\) and dispersion \(k\omega\) from each case's share \(\omega\) of
 \(\lambda\), and each case's offspring total is \(\NBDist{R}{k}\),
 independently across cases.
 
@@ -210,8 +210,8 @@ A lineage contains no reported case if and only if its founder is
 unreported and none of its founder's offspring's lineages contains one.
 The probability \(q_\rho\) of this therefore satisfies
 \(q_\rho=(1-\rho)\offPGF(q_\rho)\), which has a unique root in \([0,1]\)
-since \((1-\rho)\offPGF(x)-x\) is convex in \(x\), nonnegative at \(x=0\)
-and equal to \(-\rho<0\) at \(x=1\). (Unlike \(q\), a limit of increasing
+since \((1-\rho)\offPGF(z)-z\) is convex in \(z\), nonnegative at \(z=0\)
+and equal to \(-\rho<0\) at \(z=1\). (Unlike \(q\), a limit of increasing
 probabilities, \(q_\rho\) is the limit of the decreasing probabilities of
 no reported case in the first \(n\) generations, so it would be the largest
 root if there were several, as at \(\rho=0\).) As for \(\RST\),
@@ -336,45 +336,45 @@ make the transformed posterior marginals close to normal.
 For each day, choose a reference PMF \(p_t^{(\mathrm{ref})}\) on the
 nonnegative integers, with positive mass at every count, and write its CDF
 as \(F_t^{(\mathrm{ref})}\), with \(F_t^{(\mathrm{ref})}(-1)=0\). Given a
-posterior draw of \(U_t\), draw an independent \(V_t\) uniformly on
+posterior draw of \(U_t\), draw an independent \(v_t\) uniformly on
 \([0,1)\) and set
 \begin{equation}
-  y_t=\Phi^{-1}\left(F_t^{(\mathrm{ref})}(U_t-1)
-  +V_t\,p_t^{(\mathrm{ref})}(U_t)\right).
+  w_t=\Phi^{-1}\left(F_t^{(\mathrm{ref})}(U_t-1)
+  +v_t\,p_t^{(\mathrm{ref})}(U_t)\right).
   \label{eq:count-dequantisation}
 \end{equation}
 This first chooses a point uniformly within the reference CDF's probability
 interval for \(U_t\), then applies the standard normal quantile function.
-Each count \(u\) consequently corresponds to an interval
+Each count \(j\) consequently corresponds to an interval
 \begin{equation}
-  A_t(u)=\left\{y_t:
-  F_t^{(\mathrm{ref})}(u-1)\leq\Phi(y_t)<F_t^{(\mathrm{ref})}(u)\right\}.
+  A_t(j)=\left\{w_t:
+  F_t^{(\mathrm{ref})}(j-1)\leq\Phi(w_t)<F_t^{(\mathrm{ref})}(j)\right\}.
 \end{equation}
-These intervals partition the real line. A continuous value \(y_t\)
-therefore determines a unique count \(U_t(y_t)\), and we can recover the
-whole count vector as \(\mathbf{U}(\mathbf{y})=(U_t(y_t))_{t=1}^{T}\).
+These intervals partition the real line. A continuous value \(w_t\)
+therefore determines a unique count \(U_t(w_t)\), and we can recover the
+whole count vector as \(\mathbf{U}(\mathbf{w})=(U_t(w_t))_{t=1}^{T}\).
 
-Conditional on \(U_t=u\), \(y_t\) has a standard normal distribution
-restricted to \(A_t(u)\). This interval has standard normal probability
-\(p_t^{(\mathrm{ref})}(u)\), so the conditional density is
-\(\phi(y_t)/p_t^{(\mathrm{ref})}(u)\) on \(A_t(u)\), and zero outside it.
+Conditional on \(U_t=j\), \(w_t\) has a standard normal distribution
+restricted to \(A_t(j)\). This interval has standard normal probability
+\(p_t^{(\mathrm{ref})}(j)\), so the conditional density is
+\(\phi(w_t)/p_t^{(\mathrm{ref})}(j)\) on \(A_t(j)\), and zero outside it.
 The reference PMF thus specifies both the transformation and its density
 correction.
 
 \subsubsection{Preserving the evidence and posterior samples}
 
-The joint density of \((\boldsymbol{\theta},\mathbf{z},\mathbf{y})\) and the observed data is then
+The joint density of \((\boldsymbol{\theta},\mathbf{z},\mathbf{w})\) and the observed data is then
 \begin{equation}
-  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})=\tilde p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{y})\right)
-  \prod_{t=1}^{T}\frac{\phi(y_t)}{p_t^{(\mathrm{ref})}\left(U_t(y_t)\right)}.
+  \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})=\tilde p\left(\boldsymbol{\theta},\mathbf{z},\mathbf{U}(\mathbf{w})\right)
+  \prod_{t=1}^{T}\frac{\phi(w_t)}{p_t^{(\mathrm{ref})}\left(U_t(w_t)\right)}.
 \end{equation}
-For fixed \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), integrate over all \(\mathbf{y}\) with
-\(y_t\in A_t(U_t)\). The first factor is constant on this region, and
+For fixed \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), integrate over all \(\mathbf{w}\) with
+\(w_t\in A_t(U_t)\). The first factor is constant on this region, and
 each conditional density in the product integrates to 1. The result is
 \(\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U})\). Summing over the regions for every count vector
 therefore gives
 \begin{equation}
-  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\,d\mathbf{y}=\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}).
+  \int \tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})\,d\mathbf{w}=\sum_{\mathbf{U}}\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{U}).
 \end{equation}
 Integrating over \(\boldsymbol{\theta}\) and \(\mathbf{z}\) then gives the original evidence.
 This identity holds for any reference PMFs with positive mass at every
@@ -385,30 +385,30 @@ The same construction supplies the posterior samples needed for bridge
 sampling: apply Equation~\eqref{eq:count-dequantisation} to every MCMC draw
 of \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), using fresh, independent uniforms. The resulting
 joint density is the original posterior density multiplied by the
-conditional densities used to generate \(\mathbf{y}\), namely
-\(\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{y})/p(\mathbf{D})\). We can therefore apply the continuous bridge sampler
-with \(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z},\mathbf{y})\), using these samples.
+conditional densities used to generate \(\mathbf{w}\), namely
+\(\tilde p(\boldsymbol{\theta},\mathbf{z},\mathbf{w})/p(\mathbf{D})\). We can therefore apply the continuous bridge sampler
+with \(\mathbf{x}=(\boldsymbol{\theta},\mathbf{z},\mathbf{w})\), using these samples.
 
 For the weights, \(N_1^{(\mathrm{eff})}\) is computed before adding the
 uniforms, from the samples of \((\boldsymbol{\theta},\mathbf{z},\mathbf{U})\), excluding constant
 dimensions. This prevents the auxiliary randomness from inflating the
 effective sample size. If no dimensions vary, we take
 \(N_1^{(\mathrm{eff})}=N_1\); for fixed counts, the uniforms generate
-independent draws of \(\mathbf{y}\).
+independent draws of \(\mathbf{w}\).
 
 \subsubsection{Choosing the reference PMFs}
 
-Let \(p_t^{(\mathrm{post})}(u)=\Prob{U_t=u\mid\mathbf{D}}\) be the
+Let \(p_t^{(\mathrm{post})}(j)=\Prob{U_t=j\mid\mathbf{D}}\) be the
 posterior marginal PMF of \(U_t\). Weighting the conditional density for
-\(y_t\) given \(U_t=u\) by this probability gives its posterior marginal
+\(w_t\) given \(U_t=j\) by this probability gives its posterior marginal
 density:
 \begin{equation}
-  \phi(y_t)\,\frac{p_t^{(\mathrm{post})}(u)}{p_t^{(\mathrm{ref})}(u)}
-  \qquad\text{for }y_t\in A_t(u).
+  \phi(w_t)\,\frac{p_t^{(\mathrm{post})}(j)}{p_t^{(\mathrm{ref})}(j)}
+  \qquad\text{for }w_t\in A_t(j).
 \end{equation}
 If the reference PMF matched the posterior marginal PMF exactly, the ratio
-would be 1 and \(y_t\) would be standard normal. A close approximation
-therefore gives near-normal marginals. Dependence between the \(y_t\),
+would be 1 and \(w_t\) would be standard normal. A close approximation
+therefore gives near-normal marginals. Dependence between the \(w_t\),
 \(\boldsymbol{\theta}\) and \(\mathbf{z}\) remains, so their joint posterior can still be
 non-normal; the multivariate normal proposal captures this dependence
 approximately.
@@ -433,7 +433,7 @@ total probability \(\epsilon/2=5\times10^{-4}\). Other reference PMFs with
 full support would also preserve the evidence, with their efficiency
 depending on how well they approximate the posterior marginals.
 
-Simply adding uniform jitter, \(y_t=U_t+V_t\), would also turn the sum into
+Simply adding uniform jitter, \(w_t=U_t+v_t\), would also turn the sum into
 an integral. On days with almost no unreported cases, however, its marginal
 would be nearly uniform on \([0,1)\), which a normal proposal fits poorly.
 The CDF-based construction above avoids this repeated mismatch across the
